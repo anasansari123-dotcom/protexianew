@@ -328,9 +328,9 @@
     const cat = PX_CATEGORIES.find((c) => c.id === p.category);
     return `
       <a class="card" href="product.html?id=${p.id}" data-cat="${p.category}" data-search="${(p.name + " " + p.code + " " + p.material + " " + (p.level || p.badge || "") + " " + (cat ? cat.name : "")).toLowerCase()}">
-        <div class="card-media skeleton${!p.model && p.image && p.fit === "cover" ? " photo" : ""}">
+        <div class="card-media skeleton${p.image && p.fit === "cover" ? " photo" : ""}${p.image ? " real" : ""}">
           <span class="code">${p.code}</span>
-          <span class="level">${p.level ? "LVL " + p.level : p.badge || ""}</span>
+          <span class="level">${p.level ? "LVL " + p.level : p.badge || ""}</span>${p.image ? "" : `<span class="render-tag">3D preview</span>`}
           <img data-snap="${p.id}" alt="${p.name}" loading="lazy">
         </div>
         <div class="card-body">
@@ -351,7 +351,7 @@
     const p = PX_PRODUCTS.find((x) => x.id === img.dataset.snap);
     if (!p) return Promise.resolve();
     img.onload = () => { img.parentElement.classList.remove("skeleton"); img.classList.add("loaded"); };
-    if (!p.model) { if (p.image) img.src = p.image; return Promise.resolve(); }
+    if (p.image || !p.model) { if (p.image) img.src = p.image; return Promise.resolve(); }
     return PXViewer.snapshotAsync(Object.assign({}, p.model, { color: p.colors[0] }), 640, 560)
       .then((url) => { img.src = url; }).catch((err) => console.warn(err));
   }
@@ -376,11 +376,49 @@
     $$("img[data-snap]", root).filter((i) => !i.src && !i.dataset.q).forEach((i) => {
       i.dataset.q = "1";
       const p = PX_PRODUCTS.find((x) => x.id === i.dataset.snap);
-      const hit = p && p.model && PXViewer.cachedSnapshot(Object.assign({}, p.model, { color: p.colors[0] }), 640, 560);
+      const hit = p && p.model && !p.image && PXViewer.cachedSnapshot(Object.assign({}, p.model, { color: p.colors[0] }), 640, 560);
       if (hit) { i.onload = () => { i.parentElement.classList.remove("skeleton"); i.classList.add("loaded"); }; i.src = hit; }
       else snapIO.observe(i);
     });
   };
+
+  /* ---------- product films ---------- */
+  // inner page heroes: <section class="page-hero" data-video="assets/video/x.mp4">
+  $$(".page-hero[data-video]").forEach((s) => {
+    const src = s.dataset.video, poster = src.replace(/\.mp4$/, ".jpg");
+    s.classList.add("has-film");
+    s.insertAdjacentHTML("afterbegin", `<div class="ph-film"><video muted loop playsinline autoplay preload="auto" poster="${poster}" src="${src}"></video></div>`);
+    if (REDUCED) s.querySelector("video").removeAttribute("autoplay");
+  });
+  const loadVideo = (v) => { if (v.dataset.src && !v.src) { v.src = v.dataset.src; v.load(); } };
+  const playVideo = (v) => { if (REDUCED) return; loadVideo(v); const p = v.play(); if (p) p.catch(() => {}); };
+  // lazy-load every data-src film shortly before it scrolls into view
+  const lazyIO = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { loadVideo(e.target); lazyIO.unobserve(e.target); }
+  }), { rootMargin: "400px 0px" });
+  $$("video[data-src]").forEach((v) => lazyIO.observe(v));
+  // background films play only while on screen
+  const viewIO = new IntersectionObserver((es) => es.forEach((e) => {
+    e.isIntersecting ? playVideo(e.target) : e.target.pause();
+  }), { threshold: 0.2 });
+  $$("video[data-inview], .page-hero .ph-film video").forEach((v) => viewIO.observe(v));
+  // film cards: play on hover (mouse) or while centred on screen (touch)
+  $$(".vcard").forEach((c) => {
+    const v = c.querySelector("video");
+    if (!v) return;
+    v.addEventListener("playing", () => c.classList.add("playing"));
+    if (FINE) {
+      c.addEventListener("pointerenter", () => playVideo(v));
+      c.addEventListener("pointerleave", () => { v.pause(); c.classList.remove("playing"); });
+    }
+  });
+  if (!FINE) {
+    const cardIO = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target.querySelector("video");
+      if (e.isIntersecting) playVideo(v); else { v.pause(); e.target.classList.remove("playing"); }
+    }), { rootMargin: "-30% 0px -30% 0px" });
+    $$(".vcard").forEach((c) => cardIO.observe(c));
+  }
 
   window.PX_$ = $;
   window.PX_$$ = $$;

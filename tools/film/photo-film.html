@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+</head><body>
+<script src="../../vendor/three.min.js"></script>
+<script>
+/* =========================================================
+   PROTEXIA — product films from REAL product photos
+   A cut-out photo (PNG/WebP with alpha) stands in a dark studio:
+   slow camera push-in, light sweep across the product, rim light
+   on its edges, floor reflection, contact shadow, haze and dust.
+   Deterministic: window.frame(i, n, fps) renders frame i.
+   ========================================================= */
+const T = THREE;
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") || 1920), H = +(q.get("h") || 1080);
+const canvas = document.createElement("canvas");
+document.body.appendChild(canvas);
+const R = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false);
+R.outputEncoding = T.sRGBEncoding;
+R.toneMapping = T.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.0;
+
+const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, k) => a + (b - a) * k;
+let seed = 7;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+function radialTex(inner, outer, size = 256) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d"), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  gr.addColorStop(0, inner); gr.addColorStop(1, outer);
+  g.fillStyle = gr; g.fillRect(0, 0, size, size);
+  return new T.CanvasTexture(c);
+}
+function smokeTexture() {
+  const c = document.createElement("canvas"); c.width = c.height = 512;
+  const g = c.getContext("2d");
+  for (let i = 0; i < 70; i++) {
+    const x = 256 + (rnd() - 0.5) * 300, y = 256 + (rnd() - 0.5) * 220, r = 60 + rnd() * 140;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, `rgba(255,255,255,${0.05 + rnd() * 0.06})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  }
+  return new T.CanvasTexture(c);
+}
+
+/* crop the photo to its visible pixels so the product stands exactly on the floor */
+async function loadCutout(dataUrl) {
+  const img = new Image(); img.src = dataUrl; await img.decode();
+  const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
+  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const pad = 6; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.width - 1, x1 + pad); y1 = Math.min(c.height - 1, y1 + 2);
+  const o = document.createElement("canvas"); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+  o.getContext("2d").drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  const t = new T.CanvasTexture(o);
+  t.anisotropy = 8; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  return { tex: t, aspect: o.width / o.height, texel: [1 / o.width, 1 / o.height] };
+}
+
+function productMaterial(cut, opts, reflect) {
+  return new T.ShaderMaterial({
+    transparent: true, depthWrite: !reflect, toneMapped: false,
+    uniforms: {
+      map: { value: cut.tex }, uTexel: { value: new T.Vector2(...cut.texel) },
+      uSweep: { value: -1 }, uDefringe: { value: opts.defringe || 0 }, uExpo: { value: opts.expo || 1.0 }, uRim: { value: new T.Color(opts.rim || 0xcfe0ff) },
+      uWarm: { value: new T.Color(opts.warm || 0xffd2a0) }, uReflect: { value: reflect ? 1 : 0 }
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `
+      uniform sampler2D map; uniform vec2 uTexel; uniform float uSweep, uExpo, uReflect, uDefringe; uniform vec3 uRim, uWarm;
+      varying vec2 vUv;
+      void main(){
+        vec2 uv = vUv;
+        if (uReflect > 0.5) uv.y = 1.0 - uv.y;
+        vec4 c = texture2D(map, uv);
+        if (c.a < 0.03) discard;
+        vec3 col = pow(c.rgb, vec3(2.2));
+        // studio key from above: top bright, base falls into shadow
+        float key = mix(0.42, 1.12, smoothstep(0.0, 0.95, uv.y));
+        key *= 1.0 - 0.28 * pow(abs(uv.x - 0.5) * 2.0, 2.0);
+        col *= key * uExpo;
+        // edge detection on alpha for rim light
+        float e = 0.0;
+        for (int i = 0; i < 8; i++) {
+          float a = float(i) * 0.785398;
+          e += texture2D(map, uv + vec2(cos(a), sin(a)) * uTexel * 7.0).a;
+        }
+        float edge = clamp(1.0 - e / 8.0, 0.0, 1.0);
+        float near = 0.0;
+        for (int i = 0; i < 8; i++) { float a = float(i) * 0.785398; near += texture2D(map, uv + vec2(cos(a), sin(a)) * uTexel * 2.5).a; }
+        float fr = clamp(1.0 - near / 8.0, 0.0, 1.0) * uDefringe;
+        col *= 1.0 - fr * 0.85;
+        c.a *= 1.0 - fr * 0.6;
+        col += uRim * edge * 0.55 * smoothstep(0.15, 0.9, uv.y) * step(uv.x, 0.5);
+        col += uWarm * edge * 0.35 * smoothstep(0.1, 0.8, uv.y) * step(0.5, uv.x);
+        // diagonal light sweep, strongest on bright surfaces
+        float band = uv.x * 0.75 + uv.y * 0.55 - uSweep;
+        float s = exp(-band * band * 70.0);
+        float l = dot(col, vec3(0.299, 0.587, 0.114));
+        col += s * (0.10 + l * 0.9) * vec3(1.0, 0.98, 0.95);
+        float alpha = c.a;
+        if (uReflect > 0.5) { alpha *= 0.16 * smoothstep(0.55, 1.0, vUv.y); col *= 0.6; }
+        gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), alpha);
+      }`
+  });
+}
+
+function beamMaterial(color, strength) {
+  return new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
+    uniforms: { uColor: { value: new T.Color(color) }, uS: { value: strength }, uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ vUv=uv; vec4 mv=modelViewMatrix*vec4(position,1.); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader: `uniform vec3 uColor; uniform float uS; uniform float uTime; varying vec2 vUv; varying vec3 vN; varying vec3 vV;
+      void main(){ float edge=pow(abs(dot(vN,vV)),2.2); float fall=pow(vUv.y,1.6);
+        gl_FragColor=vec4(uColor, edge*fall*uS*(0.92+0.08*sin(uTime*1.7+vUv.x*20.))); }`
+  });
+}
+
+let scene, camera, X = {}, shot;
+
+async function buildShot(s, dataUrl) {
+  seed = 11; X = {}; shot = s;
+  scene = new T.Scene();
+  scene.background = new T.Color(0x030303);
+  scene.fog = new T.FogExp2(0x030303, 0.06);
+  camera = new T.PerspectiveCamera(s.fov || 28, W / H, 0.1, 100);
+
+  // back glow wall
+  const glow = new T.Mesh(new T.PlaneGeometry(26, 14), new T.MeshBasicMaterial({ map: radialTex(s.glow || "rgba(120,130,140,0.55)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false, toneMapped: false }));
+  glow.position.set(0.6, 1.6, -9); scene.add(glow);
+
+  // floor: dark, slightly see-through so the reflection shows
+  const floor = new T.Mesh(new T.PlaneGeometry(60, 60), new T.MeshBasicMaterial({ color: 0x040404, transparent: true, opacity: 0.9, depthWrite: false, alphaMap: radialTex("#fff", "#000", 512) }));
+  floor.scale.set(0.5, 0.5, 1); floor.rotation.x = -Math.PI / 2; floor.renderOrder = 2; scene.add(floor);
+  // light pool on the floor
+  const pool = new T.Mesh(new T.PlaneGeometry(9, 6), new T.MeshBasicMaterial({ map: radialTex("rgba(190,196,205,0.34)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false, blending: T.AdditiveBlending }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0.002, 0.4); pool.renderOrder = 3; scene.add(pool);
+
+  // the product
+  const cut = await loadCutout(dataUrl);
+  const h = s.height, w = h * cut.aspect;
+  const geo = new T.PlaneGeometry(w, h);
+  const prod = new T.Mesh(geo, productMaterial(cut, s, false));
+  prod.position.y = h / 2; prod.renderOrder = 5;
+  const refl = new T.Mesh(geo, productMaterial(cut, s, true));
+  refl.position.y = -h / 2; refl.renderOrder = 1;
+  const rig = new T.Group(); rig.add(prod); rig.add(refl); scene.add(rig);
+  X.rig = rig; X.prod = prod; X.h = h; X.w = w;
+
+  // contact shadow
+  const sh = new T.Mesh(new T.PlaneGeometry(w * 1.25, Math.min(1.4, w * 0.5)), new T.MeshBasicMaterial({ map: radialTex("rgba(0,0,0,0.9)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false }));
+  sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0.004, 0.05); sh.renderOrder = 4; scene.add(sh);
+
+  // volumetric beam
+  const beam = new T.Mesh(new T.CylinderGeometry(0.25, 2.4, 9, 64, 1, true), beamMaterial(0xdfe8ff, s.beam ?? 0.16));
+  beam.position.set(0.2, 3.6, -0.6); scene.add(beam); X.beam = beam;
+
+  // haze cards
+  const tex = smokeTexture(); X.smoke = [];
+  for (let i = 0; i < 14; i++) {
+    const m = new T.Mesh(new T.PlaneGeometry(9, 5), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.05 + rnd() * 0.09, color: 0x7d878c }));
+    m.position.set((rnd() - 0.5) * 14, -0.4 + rnd() * 2.4, -2.5 - rnd() * 7);
+    m.userData.v = (rnd() - 0.5) * 0.35; m.userData.x0 = m.position.x;
+    scene.add(m); X.smoke.push(m);
+  }
+  // dust
+  const N = 700, pos = new Float32Array(N * 3), sd = new Float32Array(N);
+  for (let i = 0; i < N; i++) { pos[i*3] = (rnd()-0.5)*9; pos[i*3+1] = rnd()*5; pos[i*3+2] = (rnd()-0.5)*8; sd[i] = rnd(); }
+  const g = new T.BufferGeometry();
+  g.setAttribute("position", new T.BufferAttribute(pos, 3)); g.setAttribute("seed", new T.BufferAttribute(sd, 1));
+  X.dust = new T.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { uTime: { value: 0 } },
+    vertexShader: `attribute float seed; uniform float uTime; varying float vA;
+      void main(){ vec3 p=position; p.y+=sin(uTime*0.35+seed*30.)*0.25+uTime*0.04*(seed-0.5); p.x+=cos(uTime*0.25+seed*12.)*0.2;
+        vec4 mv=modelViewMatrix*vec4(p,1.); gl_Position=projectionMatrix*mv; gl_PointSize=(1.+seed*2.6)*(9./-mv.z);
+        float d=length(p.xz-vec2(0.2,-0.2)); vA=(0.16+0.45*seed)*smoothstep(2.8,0.3,d); }`,
+    fragmentShader: `varying float vA; void main(){ float d=length(gl_PointCoord-.5); gl_FragColor=vec4(vec3(1.,.97,.92), smoothstep(.5,0.,d)*vA); }`
+  });
+  const dust = new T.Points(g, X.dust); dust.renderOrder = 6; scene.add(dust);
+  return true;
+}
+
+window.setup = async function (s, dataUrl) { return buildShot(s, dataUrl); };
+
+window.frame = function (i, n, fps) {
+  const k = i / (n - 1), t = i / fps, e = ease(k), c = shot.cam;
+  const look = X.h * (c.look ?? 0.5);
+  const dist = lerp(c.d0, c.d1, e), x = lerp(c.x0 || 0, c.x1 || 0, e), y = lerp(c.y0, c.y1, e);
+  camera.position.set(x, y, dist);
+  camera.lookAt(x * 0.35, look, 0);
+  X.rig.rotation.y = lerp(c.r0 || 0, c.r1 || 0, e);
+  const sw = lerp(-0.6, 1.9, Math.min(1, Math.max(0, (k - (shot.sweepAt ?? 0.15)) / 0.55)));
+  X.prod.material.uniforms.uSweep.value = sw;
+  X.dust.uniforms.uTime.value = t;
+  X.beam.material.uniforms.uTime.value = t;
+  X.smoke.forEach((m) => { m.position.x = m.userData.x0 + m.userData.v * t; m.lookAt(camera.position); });
+  R.render(scene, camera);
+  return canvas.toDataURL("image/jpeg", 0.94);
+};
+window.ready = true;
+</script>
+</body></html>

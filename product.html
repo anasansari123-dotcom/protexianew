@@ -8,8 +8,9 @@
   <link rel="icon" href="assets/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Saira+Stencil+One&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
 </head>
 <body data-page="products">
 
@@ -72,6 +73,8 @@
     </div>
   </section>
 
+  <section class="section pd-lab" id="pdLab" aria-label="Ballistic test"></section>
+
   <section class="section">
     <div class="container">
       <div class="sec-head">
@@ -88,6 +91,8 @@
   <script src="js/data.js"></script>
   <script src="js/models.js"></script>
   <script src="js/viewer.js"></script>
+  <script src="js/body.js"></script>
+  <script src="js/lab.js"></script>
   <script src="js/main.js"></script>
   <script>
     (function () {
@@ -127,10 +132,13 @@
       // media: photo / video gallery, plus an interactive 3D view when the product has a model
       const views = (p.gallery || []).slice();
       if (p.model) views.push({ type: "3d", label: "3D view" });
+      // the product worn or carried by a person (head, torso or hands)
+      if (p.model && PX3D.canWear(p.model)) views.push({ type: "body", label: "On body" });
       const media = $("#pdMedia"), vEl = $("#pdViewer");
-      let viewer = null, color = p.colors[0];
+      let viewer = null, color = p.colors[0], onBody = false;
       function load(instant) {
-        viewer.setModel(Object.assign({}, p.model, { color }), { instant });
+        const spec = Object.assign({}, p.model, { color });
+        viewer.setModel(onBody ? PX3D.buildOnBody(spec, p) : spec, { instant });
         $("#colorName").textContent = PX_COLORS[color].name;
         $("#swatches").querySelectorAll(".swatch").forEach((s) => s.classList.toggle("on", s.dataset.c === color));
       }
@@ -144,7 +152,6 @@
           color = s.dataset.c;
           load(false);
         });
-        load(true);
         $("#btnSpin").addEventListener("click", (e) => {
           viewer.opts.autoRotate = !viewer.opts.autoRotate;
           e.currentTarget.classList.toggle("on", viewer.opts.autoRotate);
@@ -152,26 +159,35 @@
         $("#btnReset").addEventListener("click", () => { viewer.rot.x = 0; viewer.rot.y = 0; viewer.rot.vy = 0; viewer.zoom = 1; });
       }
       function show(i) {
-        const v = views[i], is3d = v.type === "3d";
+        const v = views[i], is3d = v.type === "3d" || v.type === "body";
         vEl.hidden = !is3d;
         media.hidden = is3d;
         ["#pdTools", "#pdHint", "#colorName"].forEach((s) => { $(s).hidden = !is3d; });
-        if (is3d) { media.innerHTML = ""; ensureViewer(); }
+        if (is3d) {
+          media.innerHTML = "";
+          const first = !viewer;
+          ensureViewer();
+          if (first || onBody !== (v.type === "body")) { onBody = v.type === "body"; load(first); viewer.rot.y = onBody ? 0.35 : 0; }
+        }
         else {
           media.className = "pd-media fit-" + (v.fit || "contain");
           media.innerHTML = v.type === "video"
             ? `<video src="${v.src}" ${v.poster ? `poster="${v.poster}"` : ""} autoplay muted loop playsinline controls preload="metadata"></video>`
             : `<img src="${v.src}" alt="${p.name} — ${v.label}">`;
         }
-        $("#pdViews").querySelectorAll("button").forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); });
+        const tabs = $("#pdViews");
+        if (tabs) tabs.querySelectorAll("button").forEach((b, k) => { b.classList.toggle("on", k === i); b.setAttribute("aria-selected", k === i); });
       }
       if (views.length > 1) {
         $("#pdViews").innerHTML = views.map((v, i) => `<button role="tab" data-i="${i}">${v.type === "video" ? "▶ " : ""}${v.label}</button>`).join("");
         $("#pdViews").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) show(+b.dataset.i); });
         $("#pdHint").classList.add("below-views");
       } else $("#pdViews").remove();
-      // open on the 3D view by default when the product has a model
-      if (views.length) show(p.model ? views.length - 1 : 0);
+      // open on the real product photo when there is one; the 3D view comes last
+      if (views.length) show(0);
+
+      // ballistic test for this product only
+      if (!(p.model && p.level && PXLab.mount($("#pdLab"), p))) $("#pdLab").remove();
 
       // related
       let rel = PX_PRODUCTS.filter((x) => x.category === p.category && x.id !== p.id);

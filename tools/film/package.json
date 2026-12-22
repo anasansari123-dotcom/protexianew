@@ -1,0 +1,6 @@
+{
+  "name": "protexia-film",
+  "private": true,
+  "description": "Renders the product films in assets/video from the site's own 3D models",
+  "dependencies": { "puppeteer-core": "^23.0.0" }
+}

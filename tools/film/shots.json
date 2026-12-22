@@ -1,0 +1,104 @@
+{
+ "nvg": {
+  "src": "assets/products/helmet-nvg.webp",
+  "height": 2,
+  "glow": "rgba(150,140,120,0.5)",
+  "cam": {
+   "d0": 5.18,
+   "d1": 3.92,
+   "x0": -0.63,
+   "x1": 0.35,
+   "y0": 1.5,
+   "y1": 1.15,
+   "r0": 0.1,
+   "r1": -0.06,
+   "look": 0.5
+  }
+ },
+ "helmet": {
+  "src": "assets/products/helmet-high-cut.webp",
+  "height": 1.9,
+  "glow": "rgba(160,145,120,0.5)",
+  "cam": {
+   "d0": 4.9,
+   "d1": 3.78,
+   "x0": 0.5599999999999999,
+   "x1": -0.27999999999999997,
+   "y0": 1.7,
+   "y1": 1.1,
+   "r0": -0.08,
+   "r1": 0.06,
+   "look": 0.5
+  }
+ },
+ "carrier": {
+  "src": "assets/products/plate-carrier-cutout.webp",
+  "height": 2.6,
+  "glow": "rgba(130,135,115,0.5)",
+  "cam": {
+   "d0": 6.3,
+   "d1": 4.76,
+   "x0": -0.42,
+   "x1": 0.42,
+   "y0": 1.1,
+   "y1": 1.6,
+   "r0": 0.08,
+   "r1": -0.08,
+   "look": 0.52
+  },
+  "defringe": 0.6
+ },
+ "jacket": {
+  "src": "assets/products/concealable-jacket-cutout.webp",
+  "height": 2.5,
+  "expo": 0.85,
+  "glow": "rgba(120,130,145,0.5)",
+  "cam": {
+   "d0": 6.02,
+   "d1": 4.62,
+   "x0": 0.48999999999999994,
+   "x1": -0.35,
+   "y0": 1.9,
+   "y1": 1.35,
+   "r0": -0.08,
+   "r1": 0.06,
+   "look": 0.52
+  },
+  "defringe": 1
+ },
+ "smart": {
+  "src": "assets/products/hero-smart-shield.webp",
+  "height": 3,
+  "expo": 1.15,
+  "glow": "rgba(140,110,150,0.45)",
+  "cam": {
+   "d0": 8.8,
+   "d1": 6.9,
+   "x0": -0.48999999999999994,
+   "x1": 0.35,
+   "y0": 1.3,
+   "y1": 1.7,
+   "r0": 0.09,
+   "r1": -0.05,
+   "look": 0.55
+  },
+  "defringe": 1
+ },
+ "shield": {
+  "src": "assets/products/shield-body.webp",
+  "height": 3,
+  "expo": 1.7,
+  "glow": "rgba(130,140,150,0.5)",
+  "cam": {
+   "d0": 8.8,
+   "d1": 6.9,
+   "x0": 0.5599999999999999,
+   "x1": -0.27999999999999997,
+   "y0": 1.9,
+   "y1": 1.45,
+   "r0": -0.1,
+   "r1": 0.05,
+   "look": 0.5
+  }
+ }
+}

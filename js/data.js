@@ -116,7 +116,9 @@ window.PX_PRODUCTS = [
     image: "assets/products/helmet-high-cut.webp",
     gallery: [
       { type: "image", src: "assets/products/helmet-high-cut.webp", label: "Helmet", fit: "cutout" },
-      { type: "image", src: "assets/products/helmet-nvg.webp", label: "With NVG", fit: "cutout" }
+      { type: "image", src: "assets/products/helmet-nvg.webp", label: "With NVG", fit: "cutout" },
+      { type: "video", src: "assets/video/helmet-high-cut.mp4", poster: "assets/video/helmet-high-cut.jpg", label: "Film", fit: "cover" },
+      { type: "video", src: "assets/video/helmet-nvg.mp4", poster: "assets/video/helmet-nvg.jpg", label: "Film · NVG", fit: "cover" }
     ],
     model: { type: "helmet", opts: { cut: "high", webbing: true } },
     colors: ["coyote", "olive", "black", "ranger"],
@@ -144,6 +146,11 @@ window.PX_PRODUCTS = [
     wkg: 2.4, compare: { name: "Typical IIIA concealable jacket", kg: 3 },
     name: "Concealable Bullet Resistant Jacket",
     tagline: "Slim jacket that can be worn under a uniform.",
+    image: "assets/products/concealable-jacket-cutout.webp",
+    gallery: [
+      { type: "image", src: "assets/products/concealable-jacket-cutout.webp", label: "Jacket", fit: "cutout" },
+      { type: "video", src: "assets/video/concealable-jacket.mp4", poster: "assets/video/concealable-jacket.jpg", label: "Film", fit: "cover" }
+    ],
     model: { type: "vest", opts: { concealable: true } },
     colors: ["white", "black", "navy", "grey"],
     level: "IIIA", weight: "2.4 kg", material: "Aramid / UD-PE soft armour",
@@ -168,10 +175,15 @@ window.PX_PRODUCTS = [
     wkg: 1.3, compare: { name: "Typical plate carrier", kg: 1.8 },
     name: "Tactical Plate Carrier",
     tagline: "Mission-ready carrier with magazine pouches.",
+    image: "assets/products/plate-carrier-cutout.webp",
+    gallery: [
+      { type: "image", src: "assets/products/plate-carrier-cutout.webp", label: "Carrier", fit: "cutout" },
+      { type: "video", src: "assets/video/plate-carrier.mp4", poster: "assets/video/plate-carrier.jpg", label: "Film", fit: "cover" }
+    ],
     model: { type: "vest", opts: { molle: true, pouches: true, loop: true, sidePouches: true } },
-    colors: ["olive", "coyote", "ranger", "black"],
+    colors: ["coyote", "olive", "ranger", "black"],
     level: "III / IV", weight: "1.3 kg (empty)", material: "500D Cordura",
-    description: "A tactical plate carrier in Olive made from 500D Cordura. It holds SAPI-pattern hard plates front and back. The front has a large hook-and-loop panel for ID and unit patches above rows of MOLLE webbing, and it is supplied with two double rifle-magazine pouches and side utility pouches, so the carrier is ready for a mission straight out of the box.",
+    description: "A tactical plate carrier in Coyote Tan made from 500D Cordura. It holds SAPI-pattern hard plates front and back. The front has a large hook-and-loop panel for ID and unit patches above rows of MOLLE webbing, and it is supplied with two double rifle-magazine pouches and side utility pouches, so the carrier is ready for a mission straight out of the box.",
     features: ["Front hook-and-loop panel for ID / unit patches", "Full MOLLE / PALS webbing front and sides", "2 × double rifle-magazine pouches included", "Side utility and admin pouches", "Adjustable padded shoulder straps", "Cummerbund with side plate pockets"],
     specs: { "Accepts plates": "SAPI M / L, 250 × 300 mm", "Protection": "Level III / IV (with plates)", "Empty weight": "1.3 kg (without pouches)", "Fabric": "500D Cordura, IR-treated", "Pouches supplied": "2 × double magazine, side utility", "Sizes": "M · L · XL", "Side plates": "150 × 200 mm" }
   },
@@ -217,10 +229,12 @@ window.PX_PRODUCTS = [
     id: "px-s400", code: "PX-S400", category: "shields",
     name: "Smart Ballistic Shield",
     tagline: "Thermal and HD vision built into the shield.",
-    image: "assets/products/smart-shield-card.jpg", fit: "cover",
+    image: "assets/products/hero-smart-shield.webp",
     gallery: [
       { type: "image", src: "assets/products/smart-shield.jpg", label: "Smart display" },
-      { type: "image", src: "assets/products/shield-panel.jpg", label: "Shield body" }
+      { type: "image", src: "assets/products/shield-panel.jpg", label: "Shield body" },
+      { type: "video", src: "assets/video/smart-shield.mp4", poster: "assets/video/smart-shield.jpg", label: "Film", fit: "cover" },
+      { type: "video", src: "assets/video/ballistic-shield.mp4", poster: "assets/video/ballistic-shield.jpg", label: "Film · Shield body", fit: "cover" }
     ],
     model: { type: "shield", opts: { smart: true } },
     colors: ["black"],
@@ -247,7 +261,6 @@ window.PX_PRODUCTS = [
     id: "px-p200", code: "PX-P200", category: "panels",
     wkg: 2.6, compare: { name: "Alumina ceramic Level IV plate", kg: 3.4 },
     name: "Ceramic Armour Plate · Level IV",
-    image: "assets/products/hero-plate.webp",
     tagline: "Ceramic plate that stops armour-piercing rounds.",
     model: { type: "panel", opts: { kind: "ceramic" } },
     colors: ["black", "olive", "coyote"],
