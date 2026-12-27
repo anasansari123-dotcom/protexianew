@@ -14,6 +14,9 @@
 const T = THREE;
 const q = new URLSearchParams(location.search);
 const W = +(q.get("w") || 1920), H = +(q.get("h") || 1080);
+const OX = +(q.get("ox") || 0), OY = +(q.get("oy") || 0), ZOOM = +(q.get("zoom") || 1);
+// studio=light (default): bright seamless backdrop, same colour as --studio in css/light.css. studio=dark: the old look.
+const LIGHT = q.get("studio") !== "dark", BACKDROP = 0xe6e6e6;
 const canvas = document.createElement("canvas");
 document.body.appendChild(canvas);
 const R = new T.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -21,6 +24,7 @@ R.setPixelRatio(1); R.setSize(W, H, false);
 R.outputEncoding = T.sRGBEncoding;
 R.toneMapping = T.ACESFilmicToneMapping;
 R.toneMappingExposure = 1.0;
+if (LIGHT) { R.outputEncoding = T.LinearEncoding; R.toneMapping = T.NoToneMapping; } // colours pass through as sRGB
 
 const ease = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -46,12 +50,31 @@ function smokeTexture() {
   return new T.CanvasTexture(c);
 }
 
+/* remove small loose bits left over from the cut-out: they show on a bright backdrop */
+function dropSpecks(d, w, h) {
+  const seen = new Uint8Array(w * h), parts = [];
+  for (let i = 0; i < w * h; i++) {
+    if (seen[i] || d[i * 4 + 3] <= 24) continue;
+    const part = [i]; seen[i] = 1;
+    for (let k = 0; k < part.length; k++) {
+      const p = part[k], x = p % w;
+      for (const n of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
+        if (n >= 0 && n < w * h && !seen[n] && d[n * 4 + 3] > 24) { seen[n] = 1; part.push(n); }
+      }
+    }
+    parts.push(part);
+  }
+  const max = Math.max(...parts.map((p) => p.length));
+  for (const part of parts) if (part.length < max * 0.004) for (const p of part) d[p * 4 + 3] = 0;
+}
+
 /* crop the photo to its visible pixels so the product stands exactly on the floor */
 async function loadCutout(dataUrl) {
   const img = new Image(); img.src = dataUrl; await img.decode();
   const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
   const g = c.getContext("2d"); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height).data;
+  const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+  dropSpecks(d, c.width, c.height); g.putImageData(id, 0, 0);
   let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
     if (d[(y * c.width + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -70,11 +93,11 @@ function productMaterial(cut, opts, reflect) {
     uniforms: {
       map: { value: cut.tex }, uTexel: { value: new T.Vector2(...cut.texel) },
       uSweep: { value: -1 }, uDefringe: { value: opts.defringe || 0 }, uExpo: { value: opts.expo || 1.0 }, uRim: { value: new T.Color(opts.rim || 0xcfe0ff) },
-      uWarm: { value: new T.Color(opts.warm || 0xffd2a0) }, uReflect: { value: reflect ? 1 : 0 }
+      uWarm: { value: new T.Color(opts.warm || 0xffd2a0) }, uReflect: { value: reflect ? 1 : 0 }, uLight: { value: LIGHT ? 1 : 0 }
     },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      uniform sampler2D map; uniform vec2 uTexel; uniform float uSweep, uExpo, uReflect, uDefringe; uniform vec3 uRim, uWarm;
+      uniform sampler2D map; uniform vec2 uTexel; uniform float uSweep, uExpo, uReflect, uDefringe, uLight; uniform vec3 uRim, uWarm;
       varying vec2 vUv;
       void main(){
         vec2 uv = vUv;
@@ -85,6 +108,8 @@ function productMaterial(cut, opts, reflect) {
         // studio key from above: top bright, base falls into shadow
         float key = mix(0.42, 1.12, smoothstep(0.0, 0.95, uv.y));
         key *= 1.0 - 0.28 * pow(abs(uv.x - 0.5) * 2.0, 2.0);
+        // light studio: even light, the base stays readable
+        key = mix(key, mix(0.88, 1.12, smoothstep(0.0, 0.9, uv.y)), uLight);
         col *= key * uExpo;
         // edge detection on alpha for rim light
         float e = 0.0;
@@ -98,13 +123,14 @@ function productMaterial(cut, opts, reflect) {
         float fr = clamp(1.0 - near / 8.0, 0.0, 1.0) * uDefringe;
         col *= 1.0 - fr * 0.85;
         c.a *= 1.0 - fr * 0.6;
-        col += uRim * edge * 0.55 * smoothstep(0.15, 0.9, uv.y) * step(uv.x, 0.5);
-        col += uWarm * edge * 0.35 * smoothstep(0.1, 0.8, uv.y) * step(0.5, uv.x);
+        float rim = 1.0 - uLight; // rim light would read as a halo on a bright backdrop
+        col += rim * uRim * edge * 0.55 * smoothstep(0.15, 0.9, uv.y) * step(uv.x, 0.5);
+        col += rim * uWarm * edge * 0.35 * smoothstep(0.1, 0.8, uv.y) * step(0.5, uv.x);
         // diagonal light sweep, strongest on bright surfaces
         float band = uv.x * 0.75 + uv.y * 0.55 - uSweep;
         float s = exp(-band * band * 70.0);
         float l = dot(col, vec3(0.299, 0.587, 0.114));
-        col += s * (0.10 + l * 0.9) * vec3(1.0, 0.98, 0.95);
+        col += mix(1.0, 0.3, uLight) * s * (0.10 + l * 0.9) * vec3(1.0, 0.98, 0.95);
         float alpha = c.a;
         if (uReflect > 0.5) { alpha *= 0.16 * smoothstep(0.55, 1.0, vUv.y); col *= 0.6; }
         gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), alpha);
@@ -132,6 +158,8 @@ async function buildShot(s, dataUrl) {
   scene.background = new T.Color(0x030303);
   scene.fog = new T.FogExp2(0x030303, 0.06);
   camera = new T.PerspectiveCamera(s.fov || 28, W / H, 0.1, 100);
+
+  if (LIGHT) { await buildLight(s, dataUrl); return true; }
 
   // back glow wall
   const glow = new T.Mesh(new T.PlaneGeometry(26, 14), new T.MeshBasicMaterial({ map: radialTex(s.glow || "rgba(120,130,140,0.55)", "rgba(0,0,0,0)"), transparent: true, depthWrite: false, toneMapped: false }));
@@ -188,20 +216,43 @@ async function buildShot(s, dataUrl) {
   return true;
 }
 
+/* bright studio: plain backdrop, soft light behind the product, contact shadow, faint reflection */
+async function buildLight(s, dataUrl) {
+  scene.background = new T.Color(BACKDROP); scene.fog = null;
+  const cut = await loadCutout(dataUrl), h = s.height, w = h * cut.aspect;
+  const plane = (pw, ph, inner, order) => {
+    const outer = inner.replace(/[\d.]+\)$/, "0)"); // same colour, transparent
+    const m = new T.Mesh(new T.PlaneGeometry(pw, ph), new T.MeshBasicMaterial({ map: radialTex(inner, outer, 512), transparent: true, depthWrite: false }));
+    m.renderOrder = order; scene.add(m); return m;
+  };
+  plane(h * 3, h * 2.4, s.lightGlow || "rgba(255,255,255,0.75)", 0).position.set(0, h * 0.55, -1.5);
+  const geo = new T.PlaneGeometry(w, h), rig = new T.Group();
+  const prod = new T.Mesh(geo, productMaterial(cut, s, false)), refl = new T.Mesh(geo, productMaterial(cut, s, true));
+  prod.position.y = h / 2; prod.renderOrder = 5; refl.position.y = -h / 2; refl.renderOrder = 1;
+  rig.add(prod, refl); scene.add(rig);
+  for (const [k, d, a, o] of [[1.7, 1.6, 0.28, 2], [1.05, 0.5, 0.5, 3]]) {
+    const sh = plane(w * k, d, `rgba(28,28,28,${a})`, o);
+    sh.rotation.x = -Math.PI / 2; sh.position.set(0, 0.004, 0.05);
+  }
+  Object.assign(X, { rig, prod, h, w });
+}
+
 window.setup = async function (s, dataUrl) { return buildShot(s, dataUrl); };
 
 window.frame = function (i, n, fps) {
   const k = i / (n - 1), t = i / fps, e = ease(k), c = shot.cam;
   const look = X.h * (c.look ?? 0.5);
-  const dist = lerp(c.d0, c.d1, e), x = lerp(c.x0 || 0, c.x1 || 0, e), y = lerp(c.y0, c.y1, e);
+  const dist = lerp(c.d0, c.d1, e) * ZOOM, x = lerp(c.x0 || 0, c.x1 || 0, e), y = lerp(c.y0, c.y1, e);
   camera.position.set(x, y, dist);
   camera.lookAt(x * 0.35, look, 0);
+  // banners: shift the framing so the product sits off-centre (ox/oy = fraction of width/height)
+  if (OX || OY) camera.setViewOffset(W, H, -OX * W, -OY * H, W, H);
   X.rig.rotation.y = lerp(c.r0 || 0, c.r1 || 0, e);
   const sw = lerp(-0.6, 1.9, Math.min(1, Math.max(0, (k - (shot.sweepAt ?? 0.15)) / 0.55)));
   X.prod.material.uniforms.uSweep.value = sw;
-  X.dust.uniforms.uTime.value = t;
-  X.beam.material.uniforms.uTime.value = t;
-  X.smoke.forEach((m) => { m.position.x = m.userData.x0 + m.userData.v * t; m.lookAt(camera.position); });
+  if (X.dust) X.dust.uniforms.uTime.value = t;
+  if (X.beam) X.beam.material.uniforms.uTime.value = t;
+  if (X.smoke) X.smoke.forEach((m) => { m.position.x = m.userData.x0 + m.userData.v * t; m.lookAt(camera.position); });
   R.render(scene, camera);
   return canvas.toDataURL("image/jpeg", 0.94);
 };

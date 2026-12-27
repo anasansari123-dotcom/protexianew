@@ -7,6 +7,7 @@
      gallery: [{ type: "image" | "video", src, poster, label, fit }]
               → shown on the product page; a "3D" tab is added when `model` is set
      badge:   text shown instead of the NIJ level (for non-armour products)
+     slug:    page URL → products/<slug>/ (run `npm run build` after adding or renaming a product)
    ========================================================= */
 
 window.PX_CONTACT = {
@@ -51,6 +52,8 @@ window.PX_LIGHT = {
   ]
 };
 
+/* Each category has its own page: products/<id>/ (run `npm run build` after a change).
+   line + features: text on the page banner. Banner: assets/banners/category-<id>-desktop.webp and -mobile.webp */
 window.PX_CATEGORIES = [
   {
     id: "helmets",
@@ -58,6 +61,8 @@ window.PX_CATEGORIES = [
     short: "Helmets",
     num: "01",
     model: { type: "helmet", opts: { cut: "high" }, color: "olive" },
+    line: "Head protection for infantry, special units and checkpoint duty.",
+    features: ["High ballistic protection", "Lightweight design", "Modern ergonomics", "Maximum comfort", "Mission ready"],
     blurb: "Aramid and UHMWPE composite shells moulded under high pressure — full-cut, high-cut and visor-equipped configurations with accessory rails and NVG shrouds."
   },
   {
@@ -66,6 +71,8 @@ window.PX_CATEGORIES = [
     short: "Jackets",
     num: "02",
     model: { type: "vest", opts: { molle: true, pouches: true }, color: "ranger" },
+    line: "Concealable jackets, tactical jackets and plate carriers for daily duty and combat.",
+    features: ["Maximum protection", "Lightweight design", "Multi-layer armour"],
     blurb: "Concealable and tactical bullet resistant jackets with soft armour inserts and pockets for hard plates. Modular MOLLE, quick-release and neck/groin protection."
   },
   {
@@ -74,33 +81,52 @@ window.PX_CATEGORIES = [
     short: "Shields",
     num: "03",
     model: { type: "shield", opts: {}, color: "black" },
+    line: "Hand-held, rifle-rated, mobile and smart shields for entry teams.",
+    features: ["Maximum protection", "Real-time surveillance", "Lightweight design"],
     blurb: "Hand-held and mobile ballistic shields with ballistic-glass viewports, integrated lights and ergonomic grips — built for entry teams and perimeter security."
   },
   {
     id: "panels",
-    name: "Armour Panels",
-    short: "Panels",
+    name: "Panels & Vehicle Armour",
+    short: "Panels & doors",
     num: "04",
     model: { type: "panel", opts: { kind: "ceramic" }, color: "black" },
-    blurb: "Hard plates in polyethylene and ceramic, soft armour panels, and modular panels for vehicles, bunkers and structures."
+    line: "Hard plates, soft inserts, vehicle panels and armoured doors.",
+    features: ["Level IIIA to IV panels", "Lightweight polyethylene", "Vehicle and structure kits", "Armoured vehicle doors"],
+    blurb: "Hard plates in polyethylene and ceramic, soft armour panels, modular panels for vehicles, bunkers and structures, and replacement doors for MRAP vehicles."
   },
   {
     id: "logistics",
     name: "Defence Logistics",
-    short: "Logistics",
+    short: "Containers",
     num: "05",
     model: null,
-    blurb: "Foldable composite shipping containers for rapid deployment of stores, equipment and field infrastructure. Supplied to defence customers only."
+    line: "Foldable, ballistic and mobile lab containers for stores, equipment and field work.",
+    features: ["Fast deployment", "Modular design", "Secure locking"],
+    blurb: "Containers for defence use: a 20 ft foldable shipping container, a mobile laboratory in a container, and a shockproof carry case for sensitive loads."
+  },
+  {
+    id: "oxygen",
+    name: "Aircrew Oxygen Systems",
+    short: "Oxygen",
+    num: "06",
+    model: null,
+    textSide: "right", // the people are on the left of this banner
+    line: "Portable breathing oxygen for helicopter crews.",
+    features: ["Lightweight and portable", "Quick deployment", "Reliable oxygen supply"],
+    blurb: "PHODS is a portable oxygen cylinder for helicopter crews. It is worn on the belt or carried in a frame, and feeds the crew mask through a hose."
   }
 ];
 
 window.PX_PRODUCTS = [
   /* ---------------- HELMETS ---------------- */
   {
-    id: "px-h100", code: "PX-H100", category: "helmets",
+    id: "px-h100", slug: "full-cut-ballistic-helmet", code: "PX-H100", category: "helmets",
     wkg: 1.45, compare: { name: "Conventional PASGT-style helmet", kg: 1.8 },
     name: "Full-Cut Ballistic Helmet",
     tagline: "Full-coverage combat helmet for infantry.",
+    image: "assets/products/full-cut-ballistic-helmet-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/full-cut-ballistic-helmet-scene.webp", label: "Helmet", fit: "cover" }],
     model: { type: "helmet", opts: { cut: "full" } },
     colors: ["olive", "coyote", "black", "navy"],
     level: "IIIA", weight: "1.45 kg", material: "Aramid composite",
@@ -109,14 +135,17 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level IIIA", "Shell material": "Aramid composite", "Weight (size L)": "1.45 kg", "V50 (1.1 g FSP)": "≥ 650 m/s", "Back-face deformation": "< 25 mm", "Operating temp": "-30 °C to +70 °C" }
   },
   {
-    id: "px-h200", code: "PX-H200", category: "helmets",
+    id: "px-h200", slug: "high-cut-tactical-helmet", code: "PX-H200", category: "helmets",
     wkg: 1.15, compare: { name: "Typical aramid high-cut helmet", kg: 1.45 },
     name: "High-Cut Tactical Helmet",
     tagline: "Rail-equipped high-cut helmet, NVG ready.",
-    image: "assets/products/helmet-high-cut.webp",
+    image: "assets/products/high-cut-tactical-helmet-scene.webp", fit: "cover",
     gallery: [
-      { type: "image", src: "assets/products/helmet-high-cut.webp", label: "Helmet", fit: "cutout" },
+      { type: "image", src: "assets/products/high-cut-tactical-helmet-scene.webp", label: "Helmet", fit: "cover" },
+      { type: "image", src: "assets/products/helmet-high-cut.webp", label: "Shell", fit: "cutout" },
       { type: "image", src: "assets/products/helmet-nvg.webp", label: "With NVG", fit: "cutout" },
+      { type: "image", src: "assets/photos/detail-rail.webp", label: "Rail", fit: "contain" },
+      { type: "image", src: "assets/photos/detail-buckle.webp", label: "Harness", fit: "contain" },
       { type: "video", src: "assets/video/helmet-high-cut.mp4", poster: "assets/video/helmet-high-cut.jpg", label: "Film", fit: "cover" },
       { type: "video", src: "assets/video/helmet-nvg.mp4", poster: "assets/video/helmet-nvg.jpg", label: "Film · NVG", fit: "cover" }
     ],
@@ -128,10 +157,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level IIIA", "Shell material": "UHMWPE", "Shell colour": "Coyote Tan (Olive, Black, Ranger Green on order)", "Weight (size L)": "1.15 kg", "V50 (1.1 g FSP)": "≥ 680 m/s", "Back-face deformation": "< 20 mm", "Retention": "4-point harness, chin cup, quick-release", "Accessories": "Side rails · NVG mount · Loop panels" }
   },
   {
-    id: "px-h300", code: "PX-H300", category: "helmets",
+    id: "px-h300", slug: "ballistic-helmet-with-visor", code: "PX-H300", category: "helmets",
     wkg: 2.1, compare: { name: "Typical visor helmet", kg: 2.6 },
     name: "Ballistic Helmet with Visor",
     tagline: "Face protection for checkpoint and urban operations.",
+    image: "assets/products/ballistic-helmet-with-visor-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/ballistic-helmet-with-visor-scene.webp", label: "Helmet", fit: "cover" }],
     model: { type: "helmet", opts: { cut: "full", visor: true } },
     colors: ["black", "navy", "olive"],
     level: "IIIA", weight: "2.10 kg", material: "Aramid + PC visor",
@@ -142,13 +173,15 @@ window.PX_PRODUCTS = [
 
   /* ---------------- BODY ARMOUR ---------------- */
   {
-    id: "px-j100", code: "PX-J100", category: "body-armour",
+    id: "px-j100", slug: "concealable-bullet-resistant-jacket", code: "PX-J100", category: "body-armour",
     wkg: 2.4, compare: { name: "Typical IIIA concealable jacket", kg: 3 },
     name: "Concealable Bullet Resistant Jacket",
     tagline: "Slim jacket that can be worn under a uniform.",
-    image: "assets/products/concealable-jacket-cutout.webp",
+    image: "assets/products/concealable-bullet-resistant-jacket-scene.webp", fit: "cover",
     gallery: [
-      { type: "image", src: "assets/products/concealable-jacket-cutout.webp", label: "Jacket", fit: "cutout" },
+      { type: "image", src: "assets/products/concealable-bullet-resistant-jacket-scene.webp", label: "Jacket", fit: "cover" },
+      { type: "image", src: "assets/products/concealable-jacket-cutout.webp", label: "Front", fit: "cutout" },
+      { type: "image", src: "assets/photos/detail-jacket.webp", label: "Straps", fit: "contain" },
       { type: "video", src: "assets/video/concealable-jacket.mp4", poster: "assets/video/concealable-jacket.jpg", label: "Film", fit: "cover" }
     ],
     model: { type: "vest", opts: { concealable: true } },
@@ -159,10 +192,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level IIIA", "Coverage area": "0.52 m² (front + back)", "Weight (size L)": "2.4 kg", "Panel thickness": "8 mm", "Sizes": "S – 3XL, custom", "Carrier fabric": "Coolmax mesh" }
   },
   {
-    id: "px-j200", code: "PX-J200", category: "body-armour",
+    id: "px-j200", slug: "tactical-bullet-resistant-jacket", code: "PX-J200", category: "body-armour",
     wkg: 4.9, compare: { name: "Typical tactical IIIA jacket", kg: 6.5 },
     name: "Tactical Bullet Resistant Jacket",
     tagline: "Full-protection jacket with collar and groin guard.",
+    image: "assets/products/tactical-bullet-resistant-jacket-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/tactical-bullet-resistant-jacket-scene.webp", label: "Jacket", fit: "cover" }],
     model: { type: "vest", opts: { molle: true, pouches: true, collar: true, groin: true } },
     colors: ["olive", "ranger", "coyote", "black"],
     level: "IIIA / IV", weight: "4.9 kg (soft) · 8.2 kg (with plates)", material: "Aramid + ceramic ICW plates",
@@ -171,13 +206,16 @@ window.PX_PRODUCTS = [
     specs: { "Soft armour": "NIJ Level IIIA", "With plates": "NIJ Level III / IV", "Coverage area": "0.75 m²", "Weight (soft only)": "4.9 kg", "Plate size": "250 × 300 mm", "Release": "Single-pull quick release" }
   },
   {
-    id: "px-c300", code: "PX-C300", category: "body-armour",
+    id: "px-c300", slug: "tactical-plate-carrier", code: "PX-C300", category: "body-armour",
     wkg: 1.3, compare: { name: "Typical plate carrier", kg: 1.8 },
     name: "Tactical Plate Carrier",
     tagline: "Mission-ready carrier with magazine pouches.",
-    image: "assets/products/plate-carrier-cutout.webp",
+    image: "assets/products/tactical-plate-carrier-scene.webp", fit: "cover",
     gallery: [
-      { type: "image", src: "assets/products/plate-carrier-cutout.webp", label: "Carrier", fit: "cutout" },
+      { type: "image", src: "assets/products/tactical-plate-carrier-scene.webp", label: "Carrier", fit: "cover" },
+      { type: "image", src: "assets/products/plate-carrier-cutout.webp", label: "Front", fit: "cutout" },
+      { type: "image", src: "assets/photos/detail-webbing.webp", label: "Webbing", fit: "contain" },
+      { type: "image", src: "assets/photos/detail-pouch.webp", label: "Pouches", fit: "contain" },
       { type: "video", src: "assets/video/plate-carrier.mp4", poster: "assets/video/plate-carrier.jpg", label: "Film", fit: "cover" }
     ],
     model: { type: "vest", opts: { molle: true, pouches: true, loop: true, sidePouches: true } },
@@ -190,10 +228,12 @@ window.PX_PRODUCTS = [
 
   /* ---------------- SHIELDS ---------------- */
   {
-    id: "px-s100", code: "PX-S100", category: "shields",
+    id: "px-s100", slug: "hand-held-ballistic-shield", code: "PX-S100", category: "shields",
     wkg: 7.8, compare: { name: "Typical IIIA hand-held shield", kg: 10 },
     name: "Hand-Held Ballistic Shield",
     tagline: "Light IIIA shield for entry teams.",
+    image: "assets/products/hand-held-ballistic-shield-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/hand-held-ballistic-shield-scene.webp", label: "Shield", fit: "cover" }],
     model: { type: "shield", opts: {} },
     colors: ["black", "navy", "olive"],
     level: "IIIA", weight: "7.8 kg", material: "UHMWPE + ballistic glass",
@@ -202,10 +242,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0108.01 Level IIIA", "Size": "500 × 900 mm", "Weight": "7.8 kg", "Viewport": "250 × 80 mm", "Material": "UHMWPE composite", "Light": "LED, 1000 lm" }
   },
   {
-    id: "px-s200", code: "PX-S200", category: "shields",
+    id: "px-s200", slug: "rifle-rated-ballistic-shield", code: "PX-S200", category: "shields",
     wkg: 16.5, compare: { name: "Typical Level III shield", kg: 22 },
     name: "Rifle-Rated Ballistic Shield",
     tagline: "Level III shield that stops rifle rounds.",
+    image: "assets/products/rifle-rated-ballistic-shield-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/rifle-rated-ballistic-shield-scene.webp", label: "Shield", fit: "cover" }],
     model: { type: "shield", opts: { rifle: true } },
     colors: ["olive", "black", "coyote"],
     level: "III", weight: "16.5 kg", material: "Ceramic / UHMWPE hybrid",
@@ -214,10 +256,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ Level III", "Size": "550 × 1000 mm", "Weight": "16.5 kg", "Viewport": "300 × 100 mm", "Material": "Al₂O₃ ceramic + UHMWPE", "Multi-hit": "6 shots" }
   },
   {
-    id: "px-s300", code: "PX-S300", category: "shields",
+    id: "px-s300", slug: "mobile-ballistic-shield", code: "PX-S300", category: "shields",
     wkg: 68, compare: { name: "Typical Level IV mobile shield", kg: 90 },
     name: "Mobile Ballistic Shield",
     tagline: "Wheeled cover for advancing teams.",
+    image: "assets/products/mobile-ballistic-shield-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/mobile-ballistic-shield-scene.webp", label: "Shield", fit: "cover" }],
     model: { type: "shield", opts: { mobile: true } },
     colors: ["olive", "black", "grey"],
     level: "IV", weight: "68 kg", material: "Steel frame + ceramic armour",
@@ -226,12 +270,16 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ Level IV", "Size": "800 × 1350 mm", "Weight": "68 kg", "Viewports": "2 × 280 × 90 mm", "Wheels": "Solid PU, 250 mm", "Material": "Steel + ceramic hybrid" }
   },
   {
-    id: "px-s400", code: "PX-S400", category: "shields",
+    id: "px-s400", slug: "smart-ballistic-shield", code: "PX-S400", category: "shields",
     name: "Smart Ballistic Shield",
     tagline: "Thermal and HD vision built into the shield.",
-    image: "assets/products/hero-smart-shield.webp",
+    image: "assets/products/smart-ballistic-shield-scene.webp", fit: "cover",
     gallery: [
+      { type: "image", src: "assets/products/smart-ballistic-shield-scene.webp", label: "Shield", fit: "cover" },
       { type: "image", src: "assets/products/smart-shield.jpg", label: "Smart display" },
+      { type: "image", src: "assets/products/smart-shield-action.webp", label: "In action", fit: "contain" },
+      { type: "image", src: "assets/products/smart-shield-touch.webp", label: "Touch screen", fit: "contain" },
+      { type: "image", src: "assets/photos/detail-screen.webp", label: "Screen", fit: "contain" },
       { type: "image", src: "assets/products/shield-panel.jpg", label: "Shield body" },
       { type: "video", src: "assets/video/smart-shield.mp4", poster: "assets/video/smart-shield.jpg", label: "Film", fit: "cover" },
       { type: "video", src: "assets/video/ballistic-shield.mp4", poster: "assets/video/ballistic-shield.jpg", label: "Film · Shield body", fit: "cover" }
@@ -246,10 +294,12 @@ window.PX_PRODUCTS = [
 
   /* ---------------- PANELS ---------------- */
   {
-    id: "px-p100", code: "PX-P100", category: "panels",
+    id: "px-p100", slug: "hard-armour-plate-level-iii", code: "PX-P100", category: "panels",
     wkg: 1.25, compare: { name: "Steel Level III plate", kg: 3.8 },
     name: "Hard Armour Plate · Level III",
     tagline: "Light polyethylene plate that stops rifle rounds.",
+    image: "assets/products/hard-armour-plate-level-iii-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/hard-armour-plate-level-iii-scene.webp", label: "Plate", fit: "cover" }],
     model: { type: "panel", opts: { kind: "hard" } },
     colors: ["black", "olive", "coyote"],
     level: "III", weight: "1.25 kg", material: "UHMWPE",
@@ -258,10 +308,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level III", "Size": "250 × 300 mm (SAPI M)", "Weight": "1.25 kg", "Thickness": "25 mm", "Material": "UHMWPE", "Multi-hit": "6 shots" }
   },
   {
-    id: "px-p200", code: "PX-P200", category: "panels",
+    id: "px-p200", slug: "ceramic-armour-plate-level-iv", code: "PX-P200", category: "panels",
     wkg: 2.6, compare: { name: "Alumina ceramic Level IV plate", kg: 3.4 },
     name: "Ceramic Armour Plate · Level IV",
     tagline: "Ceramic plate that stops armour-piercing rounds.",
+    image: "assets/products/ceramic-armour-plate-level-iv-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/ceramic-armour-plate-level-iv-scene.webp", label: "Plate", fit: "cover" }],
     model: { type: "panel", opts: { kind: "ceramic" } },
     colors: ["black", "olive", "coyote"],
     level: "IV", weight: "2.6 kg", material: "Boron carbide / SiC + UHMWPE",
@@ -270,10 +322,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level IV", "Size": "250 × 300 mm", "Weight": "2.6 kg", "Thickness": "22 mm", "Strike face": "Boron carbide", "Backer": "UHMWPE" }
   },
   {
-    id: "px-p300", code: "PX-P300", category: "panels",
+    id: "px-p300", slug: "soft-armour-panel-level-iiia", code: "PX-P300", category: "panels",
     wkg: 0.9, compare: { name: "Typical aramid IIIA panel", kg: 1.2 },
     name: "Soft Armour Panel · Level IIIA",
     tagline: "Flexible insert for jackets and carriers.",
+    image: "assets/products/soft-armour-panel-level-iiia-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/soft-armour-panel-level-iiia-scene.webp", label: "Panel", fit: "cover" }],
     model: { type: "panel", opts: { kind: "soft" } },
     colors: ["white", "black", "grey"],
     level: "IIIA", weight: "0.9 kg", material: "UD aramid / PE laminate",
@@ -282,10 +336,12 @@ window.PX_PRODUCTS = [
     specs: { "Protection level": "NIJ 0101.06 Level IIIA", "Areal density": "4.8 kg/m²", "Weight (front L)": "0.9 kg", "Thickness": "7 mm", "Material": "UD aramid / PE", "Cover": "Sealed nylon" }
   },
   {
-    id: "px-p400", code: "PX-P400", category: "panels",
+    id: "px-p400", slug: "vehicle-structure-armour-panel", code: "PX-P400", category: "panels",
     wkg: 38, compare: { name: "Steel armour, same protection", kg: 60 },
     name: "Vehicle & Structure Armour Panel",
     tagline: "Bolt-on armour for vehicles, bunkers and posts.",
+    image: "assets/products/vehicle-structure-armour-panel-scene.webp", fit: "cover",
+    gallery: [{ type: "image", src: "assets/products/vehicle-structure-armour-panel-scene.webp", label: "Panel", fit: "cover" }],
     model: { type: "panel", opts: { kind: "vehicle" } },
     colors: ["olive", "grey", "coyote"],
     level: "IV / STANAG 2", weight: "38 kg/m²", material: "Ceramic tile + steel / PE",
@@ -294,9 +350,27 @@ window.PX_PRODUCTS = [
     specs: { "Protection": "STANAG 4569 Level 2 / NIJ IV", "Areal density": "38 kg/m²", "Panel size": "Custom (max 1200 × 800 mm)", "Thickness": "32 mm", "Strike face": "Al₂O₃ hex tiles", "Mounting": "M10 bolt pattern" }
   },
 
+  {
+    id: "px-d100", slug: "mrap-door", code: "PX-D100", category: "panels",
+    name: "MRAP Door",
+    tagline: "Armoured door for mine-resistant vehicles.",
+    image: "assets/products/mrap-door-card.webp", fit: "cover",
+    gallery: [
+      { type: "image", src: "assets/products/mrap-door-card.webp", label: "Door", fit: "contain" },
+      { type: "image", src: "assets/products/mrap-door-hinge.webp", label: "Hinge", fit: "contain" }
+    ],
+    model: null, colors: [],
+    level: null, badge: "VEHICLE",
+    weight: "On request", material: "",
+    kv: [["Weight", "On request"], ["Size", "On request"], ["Rating", "On request"]],
+    description: "An armoured side door for MRAP (mine-resistant ambush protected) vehicles, with a protected window, heavy hinges and a flush locking handle. Dimensions, protection level and fit are confirmed for each vehicle type.",
+    features: ["Ballistic protection", "Heavy-duty construction", "Advanced locking system", "Robust hinges", "Protected window"]
+    // specs: { "Weight": "…" }  → add the real values here to show the "Technical data" section
+  },
+
   /* ---------------- DEFENCE LOGISTICS ---------------- */
   {
-    id: "px-fc20", code: "PX-FC20", category: "logistics",
+    id: "px-fc20", slug: "20ft-foldable-shipping-container", code: "PX-FC20", category: "logistics",
     name: "20 ft Foldable Shipping Container",
     tagline: "GFRP composite walls. Unfolds and locks in 5–10 minutes.",
     image: "assets/products/foldable-container-card.jpg", fit: "cover",
@@ -323,5 +397,63 @@ window.PX_PRODUCTS = [
       "Deployment time": "5 – 10 minutes (unfold / lock)",
       "Availability": "Defence customers only"
     }
+  },
+  {
+    id: "px-bc100", slug: "ballistic-container", code: "PX-BC100", category: "logistics",
+    name: "Ballistic Container",
+    tagline: "Shockproof carry case for ammunition and sensitive equipment.",
+    image: "assets/products/ballistic-container-card.webp", fit: "cover",
+    gallery: [
+      { type: "image", src: "assets/products/ballistic-container-card.webp", label: "Closed", fit: "contain" },
+      { type: "image", src: "assets/products/ballistic-container-open.webp", label: "Open", fit: "contain" },
+      { type: "image", src: "assets/products/ballistic-container-rain.webp", label: "Waterproof", fit: "contain" },
+      { type: "image", src: "assets/products/ballistic-container-carry.webp", label: "Carrying", fit: "contain" },
+      { type: "image", src: "assets/products/ballistic-container-impact.webp", label: "Impact", fit: "contain" }
+    ],
+    model: null, colors: [],
+    level: null, badge: "CASE",
+    weight: "On request", material: "",
+    kv: [["Weight", "On request"], ["Size", "On request"], ["Rating", "On request"]],
+    description: "A hard case for moving ammunition, instruments and other sensitive loads. The lid is lined with foam, the latches lock the case shut on every side, and handles on the top and ends make it easy to lift and carry.",
+    features: ["Maximum protection", "Secure locking", "Shockproof design", "Waterproof", "Impact resistant", "Easy to carry"]
+    // specs: { "Weight": "…" }  → add the real values here to show the "Technical data" section
+  },
+  {
+    id: "px-ml20", slug: "mobile-lab-container", code: "PX-ML20", category: "logistics",
+    name: "Mobile Lab Container",
+    tagline: "A working laboratory inside a shipping container.",
+    image: "assets/products/mobile-lab-card.webp", fit: "cover",
+    gallery: [
+      { type: "image", src: "assets/products/mobile-lab-card.webp", label: "Exterior", fit: "contain" },
+      { type: "image", src: "assets/products/mobile-lab-bench.webp", label: "Lab bench", fit: "contain" },
+      { type: "image", src: "assets/products/mobile-lab-research.webp", label: "Research", fit: "contain" },
+      { type: "image", src: "assets/products/mobile-lab-interior.webp", label: "Interior", fit: "contain" }
+    ],
+    model: null, colors: [],
+    level: null, badge: "LAB",
+    weight: "On request", material: "",
+    kv: [["Weight", "On request"], ["Size", "On request"], ["Rating", "On request"]],
+    description: "A field laboratory built into a shipping container, with benches, storage, lighting and equipment already installed. It is moved like any container and gives a team a clean, climate-controlled place to test samples on site. The layout and equipment are agreed with each customer.",
+    features: ["Ballistic protection", "Modular lab setup", "Climate controlled", "Power backup", "Easy deployment"]
+    // specs: { "Weight": "…" }  → add the real values here to show the "Technical data" section
+  },
+
+  /* ---------------- AIRCREW OXYGEN ---------------- */
+  {
+    id: "px-o100", slug: "phods-oxygen-cylinder", code: "PHODS", category: "oxygen",
+    name: "PHODS Portable Helicopter Oxygen Cylinder",
+    tagline: "Breathing oxygen that moves with the crew.",
+    image: "assets/products/phods-card.webp", fit: "cover",
+    gallery: [
+      { type: "image", src: "assets/products/phods-card.webp", label: "Cylinder", fit: "contain" },
+      { type: "image", src: "assets/products/phods-crew.webp", label: "Worn by crew", fit: "contain" }
+    ],
+    model: null, colors: [],
+    level: null, badge: "OXYGEN",
+    weight: "On request", material: "",
+    kv: [["Weight", "On request"], ["Capacity", "On request"], ["Pressure", "On request"]],
+    description: "PHODS is a portable oxygen cylinder for helicopter crews. The cylinder sits in a carry frame or in a holder on the belt, and a hose feeds the crew mask, so the wearer keeps breathing oxygen inside the aircraft and while moving away from it.",
+    features: ["Lightweight and portable", "Quick deployment", "Reliable oxygen supply", "Belt holder or carry frame"]
+    // specs: { "Weight": "…" }  → add the real values here to show the "Technical data" section
   }
 ];

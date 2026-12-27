@@ -17,7 +17,7 @@
       s.add(m);
     };
     panel(10, 4, new T.Color(3.2, 3.2, 3.4), new T.Vector3(0, 9, 2));
-    panel(4, 8, new T.Color(1.5, 1.9, 1.3), new T.Vector3(-9, 2, 2));
+    panel(4, 8, new T.Color(1.7, 1.8, 1.6), new T.Vector3(-9, 2, 2));
     panel(4, 8, new T.Color(2.2, 1.9, 1.5), new T.Vector3(9, 1, -2));
     panel(8, 3, new T.Color(0.9, 1, 1.2), new T.Vector3(0, 1, 9));
     const tex = pmrem.fromScene(s, 0.035).texture;
@@ -36,7 +36,7 @@
     key.shadow.camera.far = 20;
     key.shadow.bias = -0.0005;
     scene.add(key);
-    const rim = new T.DirectionalLight(0xa6cf86, 2.2);
+    const rim = new T.DirectionalLight(0xeef1e4, 1.5);
     rim.position.set(-4, 2, -4);
     scene.add(rim);
     const warm = new T.DirectionalLight(0xffc98a, 0.6);
@@ -57,7 +57,7 @@
   }
 
   /* ---------- glowing particles ---------- */
-  function particleField(count = 900, radius = 6, color = 0xa8dc7c) {
+  function particleField(count = 900, radius = 6, color = 0x888888) {
     const geo = new T.BufferGeometry();
     const pos = new Float32Array(count * 3);
     const seed = new Float32Array(count);
@@ -75,7 +75,7 @@
     const mat = new T.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      blending: T.AdditiveBlending,
+      blending: T.NormalBlending,
       uniforms: { uTime: { value: 0 }, uColor: { value: new T.Color(color) }, uPx: { value: Math.min(window.devicePixelRatio, 2) } },
       vertexShader: `
         attribute float seed; uniform float uTime; uniform float uPx; varying float vA;
@@ -94,7 +94,7 @@
         uniform vec3 uColor; varying float vA;
         void main(){
           float d = length(gl_PointCoord - 0.5);
-          float a = smoothstep(0.5, 0.0, d) * vA;
+          float a = smoothstep(0.5, 0.0, d) * vA * 0.18; // faint: strong dots look like dirt on a light page
           gl_FragColor = vec4(uColor, a);
         }`
     });
@@ -106,7 +106,7 @@
   /* ---------- holographic scan ring + floor ---------- */
   function hudRig() {
     const g = new T.Group();
-    const ringMat = new T.MeshBasicMaterial({ color: 0x8fd06a, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
+    const ringMat = new T.MeshBasicMaterial({ color: 0xbdbdbd, transparent: true, opacity: 0.55, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide });
     const ring = new T.Mesh(new T.RingGeometry(1.55, 1.58, 128), ringMat);
     ring.rotation.x = -Math.PI / 2;
     g.add(ring);
@@ -133,7 +133,7 @@
       fragmentShader: `varying vec2 vUv; uniform float uTime;
         void main(){ float a = smoothstep(0.0, 1.0, vUv.y) * (1.0 - smoothstep(0.85, 1.0, vUv.y));
         float lines = 0.6 + 0.4 * step(0.5, fract(vUv.y * 40.0));
-        gl_FragColor = vec4(0.55, 0.9, 0.4, a * 0.1 * lines); }`
+        gl_FragColor = vec4(0.75, 0.75, 0.75, a * 0.1 * lines); }`
     });
     const scan = new T.Mesh(new T.CylinderGeometry(1.45, 1.45, 0.25, 96, 1, true), scanMat);
     g.add(scan);
@@ -149,7 +149,7 @@
           float d = length(vUv - 0.5) * 2.0;
           float fade = 1.0 - smoothstep(0.2, 1.0, d);
           float pulse = smoothstep(0.06, 0.0, abs(d - fract(uTime * 0.18) * 1.2));
-          gl_FragColor = vec4(0.42, 0.72, 0.3, (line * 0.22 + pulse * 0.25) * fade);
+          gl_FragColor = vec4(0.6, 0.6, 0.6, (line * 0.22 + pulse * 0.25) * fade);
         }`
     });
     const floor = new T.Mesh(new T.PlaneGeometry(12, 12), floorMat);
@@ -189,7 +189,7 @@
       this.pivot = new T.Group();
       this.stage.add(this.pivot);
 
-      const shadow = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.35 }));
+      const shadow = new T.Mesh(new T.PlaneGeometry(8, 8), new T.ShadowMaterial({ opacity: 0.2 }));
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.y = -1.22;
       shadow.receiveShadow = true;
@@ -413,7 +413,7 @@
       snapScene = new T.Scene();
       snapScene.environment = makeEnv(snapR);
       addLights(snapScene);
-      const shadow = new T.Mesh(new T.PlaneGeometry(10, 10), new T.ShadowMaterial({ opacity: 0.4 }));
+      const shadow = new T.Mesh(new T.PlaneGeometry(10, 10), new T.ShadowMaterial({ opacity: 0.22 }));
       shadow.rotation.x = -Math.PI / 2;
       shadow.position.y = -1.15;
       shadow.receiveShadow = true;
@@ -437,7 +437,8 @@
   }
 
   const blobCache = {};
-  const LS = "pxsnap:v2:";
+  const LS = "pxsnap:v3:"; // raise the version when lighting or models change
+  try { Object.keys(localStorage).filter((k) => k.startsWith("pxsnap:") && !k.startsWith(LS)).forEach((k) => localStorage.removeItem(k)); } catch (e) {}
   function cachedSnapshot(spec, w = 720, h = 720) {
     const key = JSON.stringify(spec) + w + "x" + h;
     if (snapCache[key]) return snapCache[key];

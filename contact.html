@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/light.css">
 </head>
 <body data-page="contact">
 
@@ -43,7 +44,7 @@
     </div>
   </section>
 
-  <section style="padding-bottom:60px">
+  <section class="on-black">
     <div class="container">
       <div class="map" data-reveal="scale"><canvas id="mapCanvas"></canvas><div class="pin-label">PROTEXIA HQ · MANUFACTURING</div></div>
     </div>
@@ -65,7 +66,7 @@
         [I.pin, "Headquarters", C.address],
         [I.clock, "Working hours", C.hours]
       ].map(([ic, k, v]) => `<div class="info-card"><div class="ic">${ic}</div><div><small>${k}</small><b>${v}</b></div></div>`).join("") +
-        `<div class="info-card" style="border-color:rgba(242,179,61,.3)"><div class="ic" style="background:rgba(242,179,61,.12)"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b33d" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><div><small>Government &amp; Defence</small><b>We take part in tenders, and can provide samples for field trials and documentation for end-user certificates.</b></div></div>`;
+        `<div class="info-card" style="border-color:rgba(0,0,0,.3)"><div class="ic" style="background:rgba(0,0,0,.06)"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div><div><small>Government &amp; Defence</small><b>We take part in tenders, and can provide samples for field trials and documentation for end-user certificates.</b></div></div>`;
 
       // product select
       const sel = $("#f-product");
@@ -132,15 +133,15 @@
         dots.forEach(([x, y, s]) => {
           const d = Math.hypot(x - cx, y - cy);
           const wave = Math.max(0, 1 - Math.abs(d - ((t * 160) % (W * 0.8))) / 50);
-          g.fillStyle = `rgba(${116 + wave * 120},${168 + wave * 60},255,${0.16 + s * 0.12 + wave * 0.6})`;
+          g.fillStyle = `rgba(255,255,255,${0.16 + s * 0.12 + wave * 0.6})`;
           g.fillRect(x, y, 2.2, 2.2);
         });
         for (let i = 0; i < 3; i++) {
           const k = ((t * 0.6 + i / 3) % 1);
-          g.strokeStyle = `rgba(111,148,64,${1 - k})`; g.lineWidth = 1.5;
+          g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 1.5;
           g.beginPath(); g.arc(cx, cy, 6 + k * 60, 0, Math.PI * 2); g.stroke();
         }
-        g.fillStyle = "#6f9440"; g.shadowColor = "#6f9440"; g.shadowBlur = 20;
+        g.fillStyle = "#ffffff"; g.shadowColor = "#ffffff"; g.shadowBlur = 20;
         g.beginPath(); g.arc(cx, cy, 6, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0;
       })(0);
     })();

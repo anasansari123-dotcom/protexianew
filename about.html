@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/light.css">
 </head>
 <body data-page="about">
 
@@ -25,22 +26,26 @@
 
   <section class="section" style="padding-top:40px">
     <div class="container split">
-      <div class="visual-box" data-reveal="left"><div class="viewer" id="aboutViewer" style="position:absolute;inset:0"></div></div>
+      <div class="mosaic" data-reveal="left">
+        <img src="assets/photos/field-dusk.webp" alt="Soldiers in helmets at sunset, in silhouette">
+        <img src="assets/photos/detail-webbing.webp" alt="MOLLE webbing on a PROTEXIA plate carrier" loading="lazy">
+        <img src="assets/photos/detail-rail.webp" alt="Side rail on a PROTEXIA helmet" loading="lazy">
+      </div>
       <div data-reveal="right">
         <span class="eyebrow">Our Story</span>
         <h2 class="h2" data-split>Protection is our only business</h2>
         <p class="lead" style="margin-top:22px">PROTEXIA was set up to give armed forces armour that is reliable, made locally and priced fairly. We only make ballistic protection, from the raw fibre to the finished, tested item, and we focus on making it lighter to carry.</p>
         <p class="muted" style="margin-top:18px">Our team includes materials scientists, ballistic engineers and former service members. They help each unit choose the right protection level for the threat it faces, and support the equipment after delivery.</p>
         <div class="stats" style="margin-top:40px;grid-template-columns:repeat(3,1fr)">
-          <div class="stat" style="padding:26px 22px"><div class="num" style="font-size:44px"><span data-count="4">0</span></div><p>Product lines</p></div>
-          <div class="stat" style="padding:26px 22px"><div class="num" style="font-size:44px"><span data-count="13">0</span><sup>+</sup></div><p>Products</p></div>
+          <div class="stat" style="padding:26px 22px"><div class="num" style="font-size:44px"><span data-count="6">0</span></div><p>Product lines</p></div>
+          <div class="stat" style="padding:26px 22px"><div class="num" style="font-size:44px"><span data-count="19">0</span></div><p>Products</p></div>
           <div class="stat" style="padding:26px 22px;border-right:0"><div class="num" style="font-size:44px"><span data-count="100">0</span><sup>%</sup></div><p>Lot tested</p></div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top:40px">
+  <section class="on-black section">
     <div class="container">
       <div class="sec-head">
         <div><span class="eyebrow">What drives us</span><h2 class="h2" data-split>Our principles</h2></div>
@@ -56,7 +61,7 @@
     </div>
   </section>
 
-  <section class="section" style="padding-top:40px">
+  <section class="on-white section">
     <div class="container split" style="align-items:start">
       <div>
         <span class="eyebrow">Milestones</span>
@@ -68,12 +73,12 @@
         <div class="tl-item" data-reveal><div class="yr">20XX</div><div><h4>Helmet line launched</h4><p>We install our first high-pressure moulding presses for aramid helmet shells.</p></div></div>
         <div class="tl-item" data-reveal><div class="yr">20XX</div><div><h4>Ballistic range opened</h4><p>Our indoor test range starts testing samples from every lot.</p></div></div>
         <div class="tl-item" data-reveal><div class="yr">20XX</div><div><h4>Hard armour &amp; shields</h4><p>We start producing ceramic plates and ballistic shields.</p></div></div>
-        <div class="tl-item" data-reveal><div class="yr">Today</div><div><h4>Full-spectrum protection</h4><p>We supply four product lines to defence, paramilitary and police forces.</p></div></div>
+        <div class="tl-item" data-reveal><div class="yr">Today</div><div><h4>Full-spectrum protection</h4><p>We supply six product lines to defence, paramilitary and police forces.</p></div></div>
       </div>
     </div>
   </section>
 
-  <section class="section" style="padding-top:40px">
+  <section class="on-black section">
     <div class="container">
       <div class="sec-head">
         <div><span class="eyebrow">Compliance</span><h2 class="h2" data-split>Standards &amp; certifications</h2></div>
@@ -90,7 +95,7 @@
 
   <section class="section-sm">
     <div class="container">
-      <div class="cta-band" data-reveal="scale">
+      <div class="cta-band photo" data-reveal="scale">
         <div class="glow"></div>
         <div class="row">
           <div>
@@ -110,11 +115,5 @@
   <script src="js/models.js"></script>
   <script src="js/viewer.js"></script>
   <script src="js/main.js"></script>
-  <script>
-    (function () {
-      const v = new PXViewer.Viewer(PX_$("#aboutViewer"), { interactive: true, particles: true, hud: true, camZ: 8, camY: 1.3, particleCount: 600 });
-      v.setModel({ type: "helmet", opts: { cut: "full" }, color: "olive" }, { instant: true });
-    })();
-  </script>
 </body>
 </html>

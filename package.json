@@ -1,0 +1,14 @@
+{
+  "name": "protexia-website",
+  "private": true,
+  "description": "PROTEXIA static website. No runtime dependencies; scripts only generate and check pages.",
+  "scripts": {
+    "build": "node tools/site/build-products.js",
+    "lint": "node tools/site/check.js",
+    "qa": "node tools/site/qa.js",
+    "banners": "node tools/film/banner.js",
+    "category-banners": "node tools/site/category-banners.js",
+    "photos": "node tools/site/photos.js",
+    "renders": "node tools/site/render-models.js"
+  }
+}

@@ -13,7 +13,8 @@
    "r0": 0.1,
    "r1": -0.06,
    "look": 0.5
-  }
+  },
+  "zoom": 1.75
  },
  "helmet": {
   "src": "assets/products/helmet-high-cut.webp",
@@ -29,7 +30,8 @@
    "r0": -0.08,
    "r1": 0.06,
    "look": 0.5
-  }
+  },
+  "zoom": 1.65
  },
  "carrier": {
   "src": "assets/products/plate-carrier-cutout.webp",
@@ -46,12 +48,13 @@
    "r1": -0.08,
    "look": 0.52
   },
-  "defringe": 0.6
+  "defringe": 0.6,
+  "zoom": 1.45
  },
  "jacket": {
   "src": "assets/products/concealable-jacket-cutout.webp",
   "height": 2.5,
-  "expo": 0.85,
+  "expo": 1.02,
   "glow": "rgba(120,130,145,0.5)",
   "cam": {
    "d0": 6.02,
@@ -64,7 +67,9 @@
    "r1": 0.06,
    "look": 0.52
   },
-  "defringe": 1
+  "defringe": 1,
+  "zoom": 1.45,
+  "lightGlow": "rgba(112,112,112,0.5)"
  },
  "smart": {
   "src": "assets/products/hero-smart-shield.webp",
@@ -82,7 +87,8 @@
    "r1": -0.05,
    "look": 0.55
   },
-  "defringe": 1
+  "defringe": 1,
+  "zoom": 1.15
  },
  "shield": {
   "src": "assets/products/shield-body.webp",
@@ -99,6 +105,7 @@
    "r0": -0.1,
    "r1": 0.05,
    "look": 0.5
-  }
+  },
+  "zoom": 1.15
  }
 }

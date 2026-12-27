@@ -219,7 +219,7 @@
     energy.quaternion.copy(qN);
     fx.add(energy);
     const rings = [0, 1, 2].map(() => {
-      const r = new T.Mesh(new T.RingGeometry(0.93, 1, 64), new T.MeshBasicMaterial(add({ color: 0xb7e08a, side: T.DoubleSide })));
+      const r = new T.Mesh(new T.RingGeometry(0.93, 1, 64), new T.MeshBasicMaterial(add({ color: 0xffffff, side: T.DoubleSide })));
       r.position.copy(P).addScaledVector(N, 0.02);
       r.quaternion.copy(qN);
       fx.add(r);

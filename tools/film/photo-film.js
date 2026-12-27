@@ -1,9 +1,10 @@
-// usage: node photo-film.js <shot> <seconds> <outDir> [fps] [w] [h] [stillsOnly]
+// usage: node photo-film.js <shot> <seconds> <outDir> [fps] [w] [h] [stillsOnly 0|1] [ox]
 // Renders one shot from shots.json (a real product cut-out) frame by frame to JPEGs.
 const puppeteer = require("puppeteer-core");
 const fs = require("fs");
 const path = require("path");
-const [name, secs, out, fpsA, wA, hA, stills] = process.argv.slice(2);
+const [name, secs, out, fpsA, wA, hA, stillsA, ox] = process.argv.slice(2);
+const stills = stillsA === "1";
 const fps = +(fpsA || 30), W = +(wA || 1920), H = +(hA || 1080), n = Math.round(+secs * fps);
 const shot = JSON.parse(fs.readFileSync(path.join(__dirname, "shots.json"), "utf8"))[name];
 if (!shot) throw new Error("unknown shot " + name);
@@ -16,7 +17,7 @@ const mime = file.endsWith(".png") ? "image/png" : "image/webp";
   const p = await b.newPage();
   p.on("pageerror", (e) => console.log("PAGEERR:", e.message));
   await p.setViewport({ width: W, height: H });
-  await p.goto("file:///" + path.resolve(__dirname, "photo-film.html").replace(/\\/g, "/") + `?w=${W}&h=${H}`);
+  await p.goto("file:///" + path.resolve(__dirname, "photo-film.html").replace(/\\/g, "/") + `?w=${W}&h=${H}&ox=${ox || 0}&zoom=${shot.zoom || 1}`);
   await p.waitForFunction("window.ready === true");
   await p.evaluate((s, d) => window.setup(s, d), shot, `data:${mime};base64,` + fs.readFileSync(file).toString("base64"));
   const idx = stills ? [0, Math.floor(n / 2), n - 1] : [...Array(n).keys()];

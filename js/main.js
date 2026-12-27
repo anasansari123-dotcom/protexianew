@@ -27,8 +27,23 @@
 
   /* ---------- layout injection ---------- */
   function header() {
-    const links = NAV.map((n) => `<a href="${n.href}" class="${n.id === PAGE ? "active" : ""}">${n.label}</a>`).join("");
-    const mlinks = NAV.map((n, i) => `<a href="${n.href}">${n.label}<small>0${i + 1}</small></a>`).join("");
+    const cats = window.PX_CATEGORIES || [], prods = window.PX_PRODUCTS || [], here = document.body.dataset.category;
+    const count = (k) => prods.filter((p) => p.category === k.id).length;
+    const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    const drop = `
+      <div class="drop" id="navDrop">
+        <div class="drop-in">${cats.map((k) => `<a href="products/${k.id}/"${k.id === here ? ' aria-current="page"' : ""}><img src="assets/banners/category-${k.id}-mobile.webp" alt="" loading="lazy"><span>${k.name}<small>${count(k)} product${count(k) === 1 ? "" : "s"}</small></span></a>`).join("")}
+          <a class="drop-all" href="products.html">View all products ${ICON.arrow}</a>
+        </div>
+      </div>`;
+    const links = NAV.map((n) => {
+      const a = `<a href="${n.href}" class="nav-top ${n.id === PAGE ? "active" : ""}">${n.label}</a>`;
+      return n.id !== "products" ? a : `<div class="has-drop">${a}<button class="drop-btn" aria-label="Show product types" aria-expanded="false" aria-controls="navDrop">${chev}</button>${drop}</div>`;
+    }).join("");
+    const mlinks = NAV.map((n, i) => n.id !== "products"
+      ? `<a href="${n.href}">${n.label}<small>0${i + 1}</small></a>`
+      : `<div class="m-row"><a href="${n.href}">${n.label}</a><button class="m-btn" aria-label="Show product types" aria-expanded="false" aria-controls="mSub">${chev}</button></div>
+        <div class="m-sub" id="mSub" hidden>${cats.map((k) => `<a href="products/${k.id}/">${k.name}<small>${count(k)}</small></a>`).join("")}</div>`).join("");
     return `
       <header class="header" id="header">
         <div class="container">
@@ -46,7 +61,7 @@
   }
   function footer() {
     const c = window.PX_CONTACT || {};
-    const cats = (window.PX_CATEGORIES || []).map((k) => `<li><a href="products.html#${k.id}">${k.name}</a></li>`).join("");
+    const cats = (window.PX_CATEGORIES || []).map((k) => `<li><a href="products/${k.id}/">${k.name}</a></li>`).join("");
     return `
       <footer class="footer">
         <div class="container">
@@ -69,6 +84,7 @@
           <div class="footer-big">PROTEXIA</div>
           <div class="footer-bottom">
             <span>© ${new Date().getFullYear()} PROTEXIA. All rights reserved.</span>
+            <span>Field photos are illustrative. Their use does not imply endorsement by any armed force.</span>
             <span>DEFENCE · PARAMILITARY · LAW ENFORCEMENT</span>
           </div>
         </div>
@@ -132,7 +148,7 @@
   function onScroll() {
     const y = window.scrollY;
     hdr.classList.toggle("scrolled", y > 40);
-    hdr.classList.toggle("hide", y > 500 && y > lastY && !document.body.classList.contains("menu-open"));
+    hdr.classList.toggle("hide", y > 500 && y > lastY && !document.body.classList.contains("menu-open") && !$(".has-drop.open"));
     lastY = y;
     const h = document.documentElement.scrollHeight - innerHeight;
     prog.style.transform = `scaleX(${h > 0 ? y / h : 0})`;
@@ -190,6 +206,25 @@
 
   $(".burger").addEventListener("click", () => document.body.classList.toggle("menu-open"));
 
+  /* ---------- Products dropdown: opens on hover, on the arrow button (touch, keyboard), closes on Esc / outside click ---------- */
+  const dropBox = $(".has-drop"), dropBtn = $(".drop-btn"), mBtn = $(".m-btn");
+  const setDrop = (on) => { dropBox.classList.toggle("open", on); dropBtn.setAttribute("aria-expanded", on); };
+  let dropTimer = 0;
+  dropBox.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { clearTimeout(dropTimer); setDrop(true); } });
+  dropBox.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") dropTimer = setTimeout(() => setDrop(false), 160); });
+  // with a mouse the menu is already open from hovering, so a click must not close it again
+  dropBtn.addEventListener("click", (e) => setDrop(e.pointerType === "mouse" || !dropBox.classList.contains("open")));
+  dropBox.addEventListener("focusout", (e) => { if (e.relatedTarget && !dropBox.contains(e.relatedTarget)) setDrop(false); });
+  document.addEventListener("pointerdown", (e) => { if (!dropBox.contains(e.target)) setDrop(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || !dropBox.classList.contains("open")) return;
+    if (dropBox.contains(document.activeElement)) dropBtn.focus();
+    setDrop(false);
+  });
+  mBtn.addEventListener("click", () => {
+    const sub = $("#mSub"); sub.hidden = !sub.hidden; mBtn.setAttribute("aria-expanded", !sub.hidden);
+  });
+
   /* ---------- cursor ---------- */
   const cur = $(".cursor"), dot = $(".cursor-dot");
   let cx = innerWidth / 2, cy = innerHeight / 2, tx = cx, ty = cy, cursorOn = false, lastT = 0;
@@ -210,6 +245,19 @@
   document.addEventListener("pointerover", (e) => {
     cur.classList.toggle("hover", !!e.target.closest("a, button, .card, input, select, textarea, canvas"));
   });
+
+  /* ---------- opened by double-click (file://) ---------- */
+  // without a web server a folder link shows a file list, so point it at the folder's index.html
+  if (location.protocol === "file:") {
+    const fix = (e) => {
+      const a = e.target.closest && e.target.closest("a[href]");
+      if (!a || a.protocol !== "file:" || !a.pathname.endsWith("/")) return;
+      const u = new URL(a.href);
+      u.pathname += "index.html";
+      a.href = u.href;
+    };
+    ["pointerover", "pointerdown", "focusin", "click"].forEach((t) => document.addEventListener(t, fix, true));
+  }
 
   /* ---------- page transitions ---------- */
   const curtain = $(".curtain");
@@ -327,7 +375,7 @@
   window.PX_card = function (p) {
     const cat = PX_CATEGORIES.find((c) => c.id === p.category);
     return `
-      <a class="card" href="product.html?id=${p.id}" data-cat="${p.category}" data-search="${(p.name + " " + p.code + " " + p.material + " " + (p.level || p.badge || "") + " " + (cat ? cat.name : "")).toLowerCase()}">
+      <a class="card" href="products/${p.slug}/" data-cat="${p.category}" data-search="${(p.name + " " + p.code + " " + p.material + " " + (p.level || p.badge || "") + " " + (cat ? cat.name : "")).toLowerCase()}">
         <div class="card-media skeleton${p.image && p.fit === "cover" ? " photo" : ""}${p.image ? " real" : ""}">
           <span class="code">${p.code}</span>
           <span class="level">${p.level ? "LVL " + p.level : p.badge || ""}</span>${p.image ? "" : `<span class="render-tag">3D preview</span>`}
@@ -336,7 +384,7 @@
         <div class="card-body">
           <h3>${p.name}</h3>
           <p>${p.tagline}</p>
-          <div class="card-meta"><span>WT <b>${p.weight.split(" (")[0]}</b></span><span>${p.material.split(" ")[0]}</span>${p.compare ? `<span class="lite">−${Math.round((1 - p.wkg / p.compare.kg) * 100)}% WEIGHT</span>` : ""}</div>
+          <div class="card-meta"><span>WT <b>${p.weight.split(" (")[0]}</b></span>${p.material?`<span>${p.material.split(" ")[0]}</span>`:""}${p.compare ? `<span class="lite">−${Math.round((1 - p.wkg / p.compare.kg) * 100)}% WEIGHT</span>` : ""}</div>
           <span class="card-go">${ICON.arrow}</span>
         </div>
       </a>`;
@@ -351,7 +399,18 @@
     const p = PX_PRODUCTS.find((x) => x.id === img.dataset.snap);
     if (!p) return Promise.resolve();
     img.onload = () => { img.parentElement.classList.remove("skeleton"); img.classList.add("loaded"); };
-    if (p.image || !p.model) { if (p.image) img.src = p.image; return Promise.resolve(); }
+    if (p.image && !img.dataset.failed) {
+      img.onerror = () => { // picture missing: show the 3D model instead of an empty card
+        img.onerror = null;
+        if (!p.model) return;
+        img.dataset.failed = "1";
+        img.parentElement.classList.remove("photo", "real");
+        snapQueue.add(img); pumpSnaps();
+      };
+      img.src = p.image;
+      return Promise.resolve();
+    }
+    if (!p.model) return Promise.resolve();
     return PXViewer.snapshotAsync(Object.assign({}, p.model, { color: p.colors[0] }), 640, 560)
       .then((url) => { img.src = url; }).catch((err) => console.warn(err));
   }

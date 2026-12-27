@@ -11,20 +11,16 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/light.css">
 </head>
 <body data-page="home">
 
-  <!-- ============ FILM HERO ============ -->
+  <!-- ============ HERO ============ -->
   <section class="vhero" id="top">
-    <video class="vhero-video" id="heroFilm" autoplay muted loop playsinline preload="auto" poster="assets/video/hero-reel.jpg" aria-label="PROTEXIA product film: high-cut helmet with NVG, plate carrier, smart shield, concealable jacket and ballistic shield">
-      <source src="assets/video/hero-reel.mp4" type="video/mp4">
-    </video>
-    <div class="vhero-shade"></div>
-
-    <a class="vhero-news" href="#container">
-      <img src="assets/products/foldable-container-card.jpg" alt="">
-      <div><small>[ NEW ]</small><span>PX-FC20 foldable 20 ft container for defence logistics</span></div>
-    </a>
+    <picture>
+      <source media="(max-width: 860px)" srcset="assets/photos/hero-hangar-960.webp 960w, assets/photos/hero-hangar.webp 1672w" sizes="100vw" width="1672" height="941">
+      <img class="vhero-photo" src="assets/photos/hero-hangar-wide.webp" width="2772" height="941" fetchpriority="high" alt="Two soldiers in a hangar beside a ballistic helmet, armour vest, ballistic shield, equipment case, breathing set and armoured vehicle door">
+    </picture>
 
     <div class="container vhero-inner">
       <span class="tag" data-reveal>Ballistic protection systems</span>
@@ -32,28 +28,21 @@
         <span class="line"><span>Engineered to stop</span></span>
         <span class="line"><span>what matters.</span></span>
       </h1>
-      <div class="vhero-row" data-reveal style="--d:.35s">
-        <p class="lead">Helmets, body armour, shields and armour plates that weigh less than conventional armour, at the same protection level.</p>
-        <div class="hero-actions">
-          <a href="products.html" class="btn btn-primary" data-magnetic>Explore products <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a href="contact.html" class="btn btn-ghost" data-magnetic>Request a quote</a>
-        </div>
+      <p class="lead" data-reveal style="--d:.3s">Lightweight armour for soldiers, police and vehicles. Field containers and oxygen systems for the teams behind them.</p>
+      <div class="hero-actions" data-reveal style="--d:.4s">
+        <a href="products.html" class="btn btn-primary" data-magnetic>Explore products <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="contact.html" class="btn btn-ghost" data-magnetic>Request a quote</a>
       </div>
     </div>
 
-    <div class="vhero-rail">
-      <div class="container" id="heroChapters">
-        <button class="chap on" data-t="0"><i></i><b>01</b>Helmet + NVG</button>
-        <button class="chap" data-t="6"><i></i><b>02</b>Plate carrier</button>
-        <button class="chap" data-t="12"><i></i><b>03</b>Smart shield</button>
-        <button class="chap" data-t="18"><i></i><b>04</b>Concealable jacket</button>
-        <button class="chap" data-t="24"><i></i><b>05</b>Ballistic shield</button>
-        <button class="vh-toggle" id="heroToggle" aria-label="Pause film">
-          <svg class="i-pause" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10"/><rect x="7" y="1" width="3" height="10"/></svg>
-          <svg class="i-play" viewBox="0 0 12 12"><path d="M2 1l9 5-9 5z"/></svg>
-        </button>
-      </div>
-    </div>
+    <nav class="container vhero-types" aria-label="Product types">
+      <a href="products/helmets/">Helmets <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="products/body-armour/">Body armour <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="products/shields/">Shields <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="products/panels/">Vehicle armour <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="products/logistics/">Containers <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a href="products/oxygen/">Aircrew oxygen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </nav>
   </section>
 
   <!-- ============ MARQUEE ============ -->
@@ -64,59 +53,9 @@
     </div>
   </div>
 
-  <!-- ============ DEFENCE LOGISTICS: scroll-driven film ============ -->
-  <section class="fc-scroll" id="container" aria-label="PX-FC20 foldable shipping container">
-    <div class="fc-pin">
-      <div class="fc-stage">
-        <video id="fcVideo" muted playsinline preload="auto" poster="assets/products/foldable-container.jpg" aria-label="Foldable shipping container: unfolding sequence and dimensions">
-          <source src="assets/video/foldable-container-scroll.mp4" type="video/mp4">
-        </video>
-        <div class="fc-shade"></div>
-      </div>
-
-      <div class="container fc-layer">
-        <div class="fc-intro">
-          <span class="eyebrow">New · Defence logistics</span>
-          <h2 class="h2">Foldable<br>shipping container</h2>
-          <p class="lead">A 20 ft container with GFRP composite walls that folds flat for transport and unfolds in the field in minutes. Same footprint as a standard ISO container, so it works with the handling equipment you already have.</p>
-        </div>
-
-        <div class="fc-panels">
-          <div class="fc-panel" data-step="1">
-            <span class="fc-step">[ 01 / 02 ] Performance</span>
-            <div class="fc-stats">
-              <div><small>Deployment</small><b>5–10<em>min</em></b></div>
-              <div><small>Payload</small><b>30,000<em>kg</em></b></div>
-              <div><small>Internal volume</small><b>31.5<em>m³</em></b></div>
-              <div><small>Gross weight (max.)</small><b>33,200<em>kg</em></b></div>
-            </div>
-          </div>
-          <div class="fc-panel" data-step="2">
-            <span class="fc-step">[ 02 / 02 ] Dimensions</span>
-            <table class="spec-table fc-dims">
-              <tr><td>External (L × W × H)</td><td>6058 × 2438 × 2591 mm</td></tr>
-              <tr><td>Internal (L × W × H)</td><td>5898 × 2270 × 2350 mm</td></tr>
-              <tr><td>Tare weight (approx.)</td><td>2,800 – 3,200 kg</td></tr>
-              <tr><td>Walls</td><td>GFRP composite</td></tr>
-            </table>
-            <div class="fc-actions">
-              <a href="product.html?id=px-fc20" class="btn btn-primary" data-magnetic>Full specifications <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-              <a href="contact.html?product=px-fc20" class="btn btn-ghost" data-magnetic>Request a quote</a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="fc-hud container">
-        <span class="fc-tag">PX-FC20 · Defence only</span>
-        <div class="fc-bar"><i id="fcBar"></i></div>
-        <span class="fc-time" id="fcTime">00:00 / 00:10</span>
-      </div>
-    </div>
-  </section>
-
   <!-- ============ MISSION ============ -->
-  <section class="mission">
+  <section class="mission photo-band">
+    <img class="photo-bg" src="assets/photos/field-dusk.webp" alt="" loading="lazy">
     <div class="container">
       <span class="eyebrow">Our mission</span>
       <p class="mission-text" id="missionText">We protect the people who protect others, with armour that is lighter without being weaker.</p>
@@ -128,63 +67,39 @@
   </section>
 
   <!-- ============ WHAT WE BUILD ============ -->
-  <section class="section" style="padding-top:0">
+  <section class="on-black section">
     <div class="container">
       <div class="sec-head">
         <div>
           <span class="eyebrow">What we build</span>
           <h2 class="h2" data-split>Protection for every mission.</h2>
         </div>
-        <p class="lead" data-reveal>Every film below shows the actual product: helmets, body armour, shields and our foldable container.</p>
+        <p class="lead" data-reveal>Helmets, body armour, shields, vehicle armour, containers and aircrew oxygen.</p>
       </div>
-      <div class="vgrid">
-        <a class="vcard" href="products.html#helmets" data-reveal style="--d:0s">
-          <div class="vcard-media">
-            <img src="assets/video/helmet-high-cut.jpg" alt="" loading="lazy">
-            <video muted loop playsinline preload="none" data-src="assets/video/helmet-high-cut.mp4"></video>
-            <span class="vcard-num">01 / 04</span>
-          </div>
-          <div class="vcard-body">
-            <h3>Helmets</h3>
-            <p>High-cut UHMWPE helmet with side rails and NVG mount, Level IIIA.</p>
-            <span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
+      <div class="ptiles">
+        <a class="ptile" href="products/helmets/" data-reveal style="--d:0s">
+          <img src="assets/photos/card-helmets.webp" alt="High-cut ballistic helmet with night-vision monocular" loading="lazy">
+          <div><h3>Helmets</h3><p>High-cut UHMWPE helmet with side rails and NVG mount, Level IIIA.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="vcard" href="products.html#body-armour" data-reveal style="--d:.08s">
-          <div class="vcard-media">
-            <img src="assets/video/plate-carrier.jpg" alt="" loading="lazy">
-            <video muted loop playsinline preload="none" data-src="assets/video/plate-carrier.mp4"></video>
-            <span class="vcard-num">02 / 04</span>
-          </div>
-          <div class="vcard-body">
-            <h3>Body armour</h3>
-            <p>Plate carriers and concealable jackets for police and armed forces.</p>
-            <span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
+        <a class="ptile" href="products/body-armour/" data-reveal style="--d:0.08s">
+          <img src="assets/photos/card-armour.webp" alt="Tactical plate carrier with magazine pouches" loading="lazy">
+          <div><h3>Body armour</h3><p>Plate carriers and concealable jackets for police and armed forces.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="vcard" href="products.html#shields" data-reveal style="--d:.16s">
-          <div class="vcard-media">
-            <img src="assets/video/smart-shield.jpg" alt="" loading="lazy">
-            <video muted loop playsinline preload="none" data-src="assets/video/smart-shield.mp4"></video>
-            <span class="vcard-num">03 / 04</span>
-          </div>
-          <div class="vcard-body">
-            <h3>Shields</h3>
-            <p>Level III body shields, including a smart shield with thermal vision.</p>
-            <span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
+        <a class="ptile" href="products/shields/" data-reveal style="--d:0.16s">
+          <img src="assets/photos/card-shields.webp" alt="Smart ballistic shield with thermal screen" loading="lazy">
+          <div><h3>Shields</h3><p>Level III body shields, including a smart shield with thermal vision.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
-        <a class="vcard" href="products.html#logistics" data-reveal style="--d:.24s">
-          <div class="vcard-media">
-            <img src="assets/products/foldable-container.jpg" alt="" loading="lazy">
-            <video muted loop playsinline preload="none" data-src="assets/products/foldable-container.mp4"></video>
-            <span class="vcard-num">04 / 04</span>
-          </div>
-          <div class="vcard-body">
-            <h3>Defence logistics</h3>
-            <p>20 ft foldable container with GFRP composite walls, deployed in minutes.</p>
-            <span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
+        <a class="ptile" href="products/panels/" data-reveal style="--d:0.24s">
+          <img src="assets/photos/card-vehicle.webp" alt="Open armoured door of an MRAP vehicle" loading="lazy">
+          <div><h3>Vehicle armour</h3><p>Armour panels, hard plates and MRAP doors.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </a>
+        <a class="ptile" href="products/logistics/" data-reveal style="--d:0.24s">
+          <img src="assets/products/mobile-lab-card.webp" alt="Mobile laboratory in a shipping container" loading="lazy">
+          <div><h3>Defence logistics</h3><p>Foldable 20 ft container, mobile lab container and ballistic carry case.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </a>
+        <a class="ptile" href="products/oxygen/" data-reveal style="--d:0.24s">
+          <img src="assets/photos/card-oxygen.webp" alt="Helicopter crew wearing PHODS oxygen cylinders" loading="lazy">
+          <div><h3>Aircrew oxygen</h3><p>PHODS portable oxygen cylinder for helicopter crews.</p><span class="vcard-go">Explore <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </a>
       </div>
     </div>
@@ -199,7 +114,7 @@
         <div>
           <h2 class="h2" data-split>See through the shield.</h2>
           <p class="lead" data-reveal>Two side cameras feed a sealed screen at the top of the shield, with a thermal view and an HD day/night view side by side. The operator sees what is ahead without exposing their head.</p>
-          <div style="margin-top:30px" data-reveal><a href="product.html?id=px-s400" class="btn btn-ghost" data-magnetic>View the smart shield <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          <div style="margin-top:30px" data-reveal><a href="products/smart-ballistic-shield/" class="btn btn-ghost" data-magnetic>View the smart shield <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
         </div>
         <div class="film-specs" data-reveal style="--d:.15s">
           <div><small>Protection</small><b>NIJ III</b></div>
@@ -211,20 +126,36 @@
   </section>
 
 
+  <!-- ============ WHO WE SERVE ============ -->
+  <section class="on-black section">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">Who we serve</span><h2 class="h2" data-split>Made for the people on duty.</h2></div>
+        <p class="lead" data-reveal>Tell us how your unit works and we will match the protection level, weight and fit to it.</p>
+      </div>
+      <div class="sectors">
+        <a class="sector" href="products.html" data-reveal style="--d:0s"><img src="assets/photos/field-patrol.webp" alt="Soldier walking through tall grass on patrol" loading="lazy"><div><h3>Army</h3><p>Helmets, plate carriers and hard plates</p></div></a>
+        <a class="sector" href="products/panels/" data-reveal style="--d:0.08s"><img src="assets/photos/field-boat.webp" alt="Boarding team in helmets on an inflatable boat" loading="lazy"><div><h3>Navy &amp; coast guard</h3><p>Polyethylene plates that float in water</p></div></a>
+        <a class="sector" href="products/shields/" data-reveal style="--d:0.16s"><img src="assets/photos/card-police.webp" alt="Ballistic shield" loading="lazy"><div><h3>Police &amp; special units</h3><p>Shields and concealable jackets</p></div></a>
+        <a class="sector" href="products/panels/" data-reveal style="--d:0.24s"><img src="assets/photos/field-vehicle.webp" alt="Armoured vehicle and two soldiers in silhouette" loading="lazy"><div><h3>Vehicles &amp; bases</h3><p>Bolt-on armour panels and field containers</p></div></a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ STATS ============ -->
-  <section class="section-sm">
+  <section class="on-black joined section-sm">
     <div class="container">
       <div class="stats" data-reveal>
         <div class="stat"><div class="num"><span data-count="67">0</span><sup>%</sup></div><p>Lighter than a steel Level III plate</p></div>
         <div class="stat"><div class="num"><span data-count="100">0</span><sup>%</sup></div><p>Lots ballistic-tested before dispatch</p></div>
         <div class="stat"><div class="num"><span data-count="4">0</span></div><p>Protection levels, from IIIA to IV</p></div>
-        <div class="stat"><div class="num"><span data-count="15">0</span><sup>+</sup></div><p>Products in five categories</p></div>
+        <div class="stat"><div class="num"><span data-count="19">0</span></div><p>Products in six categories</p></div>
       </div>
     </div>
   </section>
 
   <!-- ============ FEATURED ============ -->
-  <section class="section" style="padding-top:40px">
+  <section class="on-white section">
     <div class="container">
       <div class="sec-head">
         <div>
@@ -237,8 +168,26 @@
     </div>
   </section>
 
+  <!-- ============ UP CLOSE ============ -->
+  <section class="on-black section">
+    <div class="container">
+      <div class="sec-head">
+        <div><span class="eyebrow">Up close</span><h2 class="h2" data-split>Look at the details.</h2></div>
+        <p class="lead" data-reveal>Close-up photos of our own products, from the helmet rail to the stitching.</p>
+      </div>
+      <div class="shots">
+        <a class="shot wide" href="products/smart-ballistic-shield/" data-reveal><img src="assets/photos/detail-screen.webp" alt="Smart shield screen with thermal and HD view" loading="lazy"><span>Smart shield: thermal and HD screen</span></a>
+        <a class="shot" href="products/high-cut-tactical-helmet/" data-reveal><img src="assets/photos/detail-rail.webp" alt="Side rail on a high-cut helmet" loading="lazy"><span>Helmet: side accessory rail</span></a>
+        <a class="shot" href="products/tactical-plate-carrier/" data-reveal><img src="assets/photos/detail-webbing.webp" alt="MOLLE webbing on the plate carrier" loading="lazy"><span>Plate carrier: MOLLE webbing</span></a>
+        <a class="shot" href="products/high-cut-tactical-helmet/" data-reveal><img src="assets/photos/detail-nvg.webp" alt="Night-vision monocular on the helmet mount" loading="lazy"><span>Helmet: NVG mount</span></a>
+        <a class="shot wide" href="products/tactical-plate-carrier/" data-reveal><img src="assets/photos/detail-pouch.webp" alt="Magazine pouches on the plate carrier" loading="lazy"><span>Plate carrier: magazine pouches</span></a>
+        <a class="shot" href="products/concealable-bullet-resistant-jacket/" data-reveal><img src="assets/photos/detail-jacket.webp" alt="Side straps of the concealable jacket" loading="lazy"><span>Concealable jacket: side straps</span></a>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ PROCESS ============ -->
-  <section class="section">
+  <section class="on-white section">
     <div class="container">
       <div class="sec-head">
         <div>
@@ -255,56 +204,6 @@
         <div class="step" data-reveal style="--d:.3s"><div class="node"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></div><small>STEP 04</small><h4>Testing</h4><p>Samples from every lot are fired on to measure V50 and back-face deformation.</p></div>
         <div class="step" data-reveal style="--d:.4s"><div class="node"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div><small>STEP 05</small><h4>Deployment</h4><p>Items are serialised, documented and delivered with training and after-sales support.</p></div>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ LIGHTWEIGHT ============ -->
-  <section class="section" id="lightweight" style="padding-top:40px;padding-bottom:20px">
-    <div class="container">
-      <div class="sec-head">
-        <div>
-          <span class="eyebrow">Lightweight by Design</span>
-          <h2 class="h2" data-split>Less weight.<br>Same protection.</h2>
-        </div>
-        <p class="lead" data-reveal>A soldier already carries 25–40 kg on a mission. We use UHMWPE and advanced composites instead of steel and heavy ceramics, so our armour stops the same threats while weighing 19–67% less.</p>
-      </div>
-
-      <div class="light-grid">
-        <div class="panel" data-reveal>
-          <div class="panel-title"><h3>Weight comparison</h3>
-            <div class="wlegend"><span><i style="background:linear-gradient(90deg,#6f9440,#b3d27f)"></i>PROTEXIA</span><span><i style="background:#4f5446"></i>Conventional</span></div>
-          </div>
-          <div class="wcmp" id="wcmp"></div>
-          <div class="calc-out" style="grid-template-columns:repeat(3,1fr);margin-top:30px">
-            <div class="hl"><small>Lighter</small><b>19–67</b><em>%</em></div>
-            <div><small>UHMWPE density</small><b>0.97</b><em>g/cm³</em></div>
-            <div><small>Protection</small><b style="font-size:22px">Same</b><em>NIJ level</em></div>
-          </div>
-        </div>
-
-        <div class="panel" data-reveal style="--d:.1s">
-          <div class="panel-title"><h3>Soldier load calculator</h3><small>Choose the kit</small></div>
-          <div class="calc-items" id="calcItems"></div>
-          <div class="range-row"><span>Unit size</span><b><span id="unitN">1,000</span> soldiers</b></div>
-          <input type="range" class="px-range" id="unitRange" min="10" max="10000" step="10" value="1000" aria-label="Unit size">
-          <div class="calc-out">
-            <div class="hl"><small>PROTEXIA kit</small><b id="cOurs">0</b><em>kg</em></div>
-            <div><small>Conventional kit</small><b id="cConv">0</b><em>kg</em></div>
-            <div><small>Saved per soldier</small><b id="cSave">0</b><em>kg</em></div>
-            <div><small>Lighter by</small><b id="cPct">0</b><em>%</em></div>
-            <div class="big"><small>Total weight removed from your unit</small><b id="cUnit">0</b><em id="cUnitU">tonnes</em></div>
-          </div>
-          <p class="calc-note" id="cNote"></p>
-        </div>
-      </div>
-
-      <div class="benefits">
-        <div class="benefit" data-reveal style="--d:0s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><h4>Less fatigue</h4><p>Every kilogram removed means less strain on the back, knees and heart during long patrols.</p></div>
-        <div class="benefit" data-reveal style="--d:.08s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="13" cy="4" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4 4 1 3 4 3 1"/></svg></div><h4>Faster movement</h4><p>Lighter kit lets soldiers run, climb and take cover faster, which matters most under fire.</p></div>
-        <div class="benefit" data-reveal style="--d:.16s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 3c-3 4-6 7-6 11a6 6 0 0012 0c0-4-3-7-6-11z"/></svg></div><h4>Longer missions</h4><p>Weight saved on armour can be used for more water, ammunition or communication equipment.</p></div>
-        <div class="benefit" data-reveal style="--d:.24s"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 12V5h8v7"/></svg></div><h4>Floats in water</h4><p>UHMWPE (0.97 g/cm³) is lighter than water, so our polyethylene plates float during river crossings.</p></div>
-      </div>
-      <p class="disclaim">Comparisons use typical market weights for conventional products at the same protection level. Figures are indicative; exact weights depend on size and configuration.</p>
     </div>
   </section>
 

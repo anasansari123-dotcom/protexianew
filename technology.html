@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/light.css">
 </head>
 <body data-page="technology">
 
@@ -36,27 +37,27 @@
   </section>
 
   <!-- materials -->
-  <section class="section">
+  <section class="on-black section">
     <div class="container">
       <div class="sec-head">
         <div><span class="eyebrow">Materials</span><h2 class="h2" data-split>What our armour is made of</h2></div>
         <p class="lead" data-reveal>We choose the material for each product by the threat it must stop, how much it can weigh, and how long it must last in service.</p>
       </div>
       <div class="grid grid-4">
-        <div class="mat-card" data-reveal style="--d:0s"><div class="sym">Ar</div><h3>Aramid</h3><p>Woven para-aramid fibre with high tensile strength. Used in helmet shells and soft armour.</p>
+        <div class="mat-card" data-reveal style="--d:0s"><img class="mat-img" src="assets/products/renders/full-cut-ballistic-helmet.webp" alt="Aramid helmet shell (3D render)" loading="lazy"><div class="sym">Ar</div><h3>Aramid</h3><p>Woven para-aramid fibre with high tensile strength. Used in helmet shells and soft armour.</p>
           <div class="bars"><div class="bar-row">Strength<span class="track"><i style="--w:86%"></i></span>86</div><div class="bar-row">Lightness<span class="track"><i style="--w:70%"></i></span>70</div><div class="bar-row">Heat res.<span class="track"><i style="--w:92%"></i></span>92</div></div></div>
-        <div class="mat-card" data-reveal style="--d:.1s"><div class="sym">PE</div><h3>UHMWPE</h3><p>Ultra-high molecular weight polyethylene. It floats in water and gives the best protection for its weight.</p>
+        <div class="mat-card" data-reveal style="--d:.1s"><img class="mat-img cover" src="assets/photos/detail-rail.webp" alt="UHMWPE helmet shell, close-up" loading="lazy"><div class="sym">PE</div><h3>UHMWPE</h3><p>Ultra-high molecular weight polyethylene. It floats in water and gives the best protection for its weight.</p>
           <div class="bars"><div class="bar-row">Strength<span class="track"><i style="--w:95%"></i></span>95</div><div class="bar-row">Lightness<span class="track"><i style="--w:96%"></i></span>96</div><div class="bar-row">Heat res.<span class="track"><i style="--w:48%"></i></span>48</div></div></div>
-        <div class="mat-card" data-reveal style="--d:.2s"><div class="sym">B₄C</div><h3>Boron Carbide</h3><p>One of the hardest materials made. It breaks up armour-piercing cores when they hit the plate.</p>
+        <div class="mat-card" data-reveal style="--d:.2s"><img class="mat-img" src="assets/products/renders/ceramic-armour-plate-level-iv.webp" alt="Boron carbide plate (3D render)" loading="lazy"><div class="sym">B₄C</div><h3>Boron Carbide</h3><p>One of the hardest materials made. It breaks up armour-piercing cores when they hit the plate.</p>
           <div class="bars"><div class="bar-row">Hardness<span class="track"><i style="--w:98%"></i></span>98</div><div class="bar-row">Lightness<span class="track"><i style="--w:80%"></i></span>80</div><div class="bar-row">Multi-hit<span class="track"><i style="--w:62%"></i></span>62</div></div></div>
-        <div class="mat-card" data-reveal style="--d:.3s"><div class="sym">PC</div><h3>Ballistic Glass</h3><p>Glass and polycarbonate laminate that stays clear. Used in shield viewports and helmet visors.</p>
+        <div class="mat-card" data-reveal style="--d:.3s"><img class="mat-img" src="assets/products/renders/ballistic-helmet-with-visor.webp" alt="Helmet visor (3D render)" loading="lazy"><div class="sym">PC</div><h3>Ballistic Glass</h3><p>Glass and polycarbonate laminate that stays clear. Used in shield viewports and helmet visors.</p>
           <div class="bars"><div class="bar-row">Clarity<span class="track"><i style="--w:94%"></i></span>94</div><div class="bar-row">Strength<span class="track"><i style="--w:72%"></i></span>72</div><div class="bar-row">Spall safe<span class="track"><i style="--w:88%"></i></span>88</div></div></div>
       </div>
     </div>
   </section>
 
   <!-- lightweight -->
-  <section class="section" style="padding-top:40px" id="lighter">
+  <section class="on-white section" id="lighter">
     <div class="container split" style="align-items:start">
       <div data-reveal="left">
         <span class="eyebrow">Weight Engineering</span>
@@ -83,7 +84,7 @@
   </section>
 
   <!-- levels -->
-  <section class="section" style="padding-top:40px">
+  <section class="on-black section">
     <div class="container">
       <div class="sec-head">
         <div><span class="eyebrow">Protection Levels</span><h2 class="h2" data-split>Choose the right level</h2></div>
@@ -104,7 +105,7 @@
   </section>
 
   <!-- testing -->
-  <section class="section" style="padding-top:40px">
+  <section class="on-white section">
     <div class="container split">
       <div data-reveal="left">
         <span class="eyebrow">Quality Assurance</span>
@@ -182,13 +183,13 @@
         if (!radarVis || document.hidden) return;
         const t = now / 1000, cx = W / 2, cy = H / 2, R = Math.min(W, H) * 0.42;
         g.clearRect(0, 0, W, H);
-        g.strokeStyle = "rgba(170,180,150,0.14)"; g.lineWidth = 1;
+        g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 1;
         for (let i = 1; i <= 5; i++) { g.beginPath(); g.arc(cx, cy, (R * i) / 5, 0, Math.PI * 2); g.stroke(); }
         g.beginPath(); g.moveTo(cx - R, cy); g.lineTo(cx + R, cy); g.moveTo(cx, cy - R); g.lineTo(cx, cy + R); g.stroke();
         const sweep = (t * 1.2) % (Math.PI * 2);
         const grd = g.createConicGradient ? g.createConicGradient(sweep - 0.9, cx, cy) : null;
         if (grd) {
-          grd.addColorStop(0, "rgba(111,148,64,0)"); grd.addColorStop(0.14, "rgba(111,148,64,0.35)"); grd.addColorStop(0.1401, "rgba(111,148,64,0)");
+          grd.addColorStop(0, "rgba(255,255,255,0)"); grd.addColorStop(0.14, "rgba(255,255,255,0.35)"); grd.addColorStop(0.1401, "rgba(255,255,255,0)");
           g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill();
         }
         hits.forEach((h) => {
@@ -196,12 +197,12 @@
           const age = (t - h.t) % 6.3;
           const x = cx + Math.cos(h.a) * h.r * R * 2, y = cy + Math.sin(h.a) * h.r * R * 2;
           const a = Math.max(0, 1 - age / 6);
-          g.fillStyle = `rgba(242,179,61,${a})`; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
-          if (age < 1) { g.strokeStyle = `rgba(242,179,61,${1 - age})`; g.beginPath(); g.arc(x, y, 4 + age * 30, 0, Math.PI * 2); g.stroke(); }
+          g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
+          if (age < 1) { g.strokeStyle = `rgba(255,255,255,${1 - age})`; g.beginPath(); g.arc(x, y, 4 + age * 30, 0, Math.PI * 2); g.stroke(); }
         });
-        g.fillStyle = "rgba(170,180,150,0.8)"; g.font = "11px JetBrains Mono, monospace";
+        g.fillStyle = "rgba(255,255,255,0.8)"; g.font = "11px JetBrains Mono, monospace";
         g.fillText("TEST RANGE · SHOT GROUP ANALYSIS", 20, 28);
-        g.fillStyle = "rgba(61,220,151,0.9)"; g.fillText("V50 ≥ 650 m/s  ·  BFD 18.4 mm  ·  PASS", 20, H - 22);
+        g.fillStyle = "rgba(255,255,255,0.9)"; g.fillText("V50 ≥ 650 m/s  ·  BFD 18.4 mm  ·  PASS", 20, H - 22);
       })(0);
     })();
   </script>
